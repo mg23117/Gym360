@@ -12,6 +12,9 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
+import com.example.gym360.feature.store.ClientOrdersFragment;
+import com.example.gym360.feature.store.StoreCartFragment;
+import com.example.gym360.feature.store.StoreCatalogFragment;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.navigation.NavigationView;
 import com.google.firebase.auth.FirebaseAuth;
@@ -49,6 +52,9 @@ public class HomeActivity extends AppCompatActivity {
             else if (id == R.id.nav_memberships) openMemberships();
             else if (id == R.id.nav_attendance) openAttendances();
             else if (id == R.id.nav_wallet) openWallet();
+            else if (id == R.id.nav_store) openStore();
+            else if (id == R.id.nav_cart) openCart();
+            else if (id == R.id.nav_orders) openOrders();
             else if (id == R.id.nav_profile) showFragment(new ProfileFragment(), "Mi Perfil");
             else if (id == R.id.nav_logout) showLogoutConfirmation();
             else {
@@ -96,6 +102,20 @@ public class HomeActivity extends AppCompatActivity {
         showFragment(new ClientMembershipsFragment(), "Membresías");
     }
 
+    public void openStore() {
+        navigationView.setCheckedItem(R.id.nav_store);
+        showFragment(StoreCatalogFragment.newInstance(false), "Tienda");
+    }
+
+    public void openCart() {
+        navigationView.setCheckedItem(R.id.nav_cart);
+        showFragment(new StoreCartFragment(), "Carrito de compras");
+    }
+
+    public void openOrders() {
+        navigationView.setCheckedItem(R.id.nav_orders);
+        showFragment(new ClientOrdersFragment(), "Mis pedidos");
+    }
 
     // Abre el módulo de asistencias del cliente. Actualiza la opción seleccionada del menú lateral y reemplaza el contenido del FragmentContainerView.
     public void openAttendances() {

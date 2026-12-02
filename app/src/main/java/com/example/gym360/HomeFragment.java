@@ -116,8 +116,9 @@ public class HomeFragment extends Fragment implements OnMapReadyCallback {
         view.findViewById(R.id.cardQuickHistory).setOnClickListener(v -> openWallet());
         view.findViewById(R.id.cardQuickExercises).setOnClickListener(v ->
                 Toast.makeText(requireContext(), "Módulo de ejercicios próximamente", Toast.LENGTH_SHORT).show());
-        view.findViewById(R.id.cardQuickStore).setOnClickListener(v ->
-                Toast.makeText(requireContext(), "Tienda próximamente", Toast.LENGTH_SHORT).show());
+        view.findViewById(R.id.cardQuickStore).setOnClickListener(v -> {
+            if (getActivity() instanceof HomeActivity) ((HomeActivity) getActivity()).openStore();
+        });
         SupportMapFragment map = (SupportMapFragment) getChildFragmentManager().findFragmentById(R.id.mapFragment);
 
         if (map != null) map.getMapAsync(this);
