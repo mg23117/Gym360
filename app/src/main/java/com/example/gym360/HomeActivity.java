@@ -15,6 +15,8 @@ import androidx.fragment.app.FragmentManager;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.navigation.NavigationView;
 import com.google.firebase.auth.FirebaseAuth;
+import com.example.gym360.data.sync.AttendanceSyncScheduler;
+import com.google.firebase.auth.FirebaseUser;
 
 public class HomeActivity extends AppCompatActivity {
 
@@ -45,6 +47,7 @@ public class HomeActivity extends AppCompatActivity {
             int id = item.getItemId();
             if (id == R.id.nav_home) showFragment(new HomeFragment(), "Inicio");
             else if (id == R.id.nav_memberships) openMemberships();
+            else if (id == R.id.nav_attendance) openAttendances();
             else if (id == R.id.nav_wallet) openWallet();
             else if (id == R.id.nav_profile) showFragment(new ProfileFragment(), "Mi Perfil");
             else if (id == R.id.nav_logout) showLogoutConfirmation();
@@ -73,6 +76,12 @@ public class HomeActivity extends AppCompatActivity {
                 .setMessage("¿Estás seguro de que deseas cerrar sesión?")
                 .setNegativeButton("Cancelar", (dialog, which) -> dialog.dismiss())
                 .setPositiveButton("Cerrar sesión", (dialog, which) -> {
+                    // Cancelar trabajos de asistencias asociados a la sesión actual.
+                    FirebaseUser current = FirebaseAuth.getInstance().getCurrentUser();
+                    if (current != null) {
+                        AttendanceSyncScheduler.cancel(this, current.getUid());
+                    }
+                    // Cerrar la sesión de Firebase.
                     FirebaseAuth.getInstance().signOut();
                     // No borrar Gym360Prefs: el usuario decidió recordar credenciales.
                     Intent intent = new Intent(this, LoginActivity.class);
@@ -85,6 +94,13 @@ public class HomeActivity extends AppCompatActivity {
     public void openMemberships() {
         navigationView.setCheckedItem(R.id.nav_memberships);
         showFragment(new ClientMembershipsFragment(), "Membresías");
+    }
+
+
+    // Abre el módulo de asistencias del cliente. Actualiza la opción seleccionada del menú lateral y reemplaza el contenido del FragmentContainerView.
+    public void openAttendances() {
+        navigationView.setCheckedItem(R.id.nav_attendance);
+        showFragment(new ClientAttendancesFragment(), "Asistencias");
     }
 
     public void openWallet() {

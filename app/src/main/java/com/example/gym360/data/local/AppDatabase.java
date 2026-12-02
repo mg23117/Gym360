@@ -23,6 +23,8 @@ import com.example.gym360.data.local.entity.StoreProductEntity;
 import com.example.gym360.data.local.entity.UserEntity;
 import com.example.gym360.data.local.entity.UserMembershipSummaryEntity;
 import com.example.gym360.data.local.entity.WalletSnapshotEntity;
+import com.example.gym360.data.local.dao.AttendanceDao;
+import com.example.gym360.data.local.entity.AttendanceEntity;
 
 @Database(entities = {
         MembershipEntity.class,
@@ -31,8 +33,9 @@ import com.example.gym360.data.local.entity.WalletSnapshotEntity;
         UserMembershipSummaryEntity.class,
         MembershipPurchaseEntity.class,
         StoreProductEntity.class,
-        StoreCartItemEntity.class
-}, version = 7, exportSchema = true)
+        StoreCartItemEntity.class,
+        AttendanceEntity.class
+}, version = 8, exportSchema = true)
 @TypeConverters({Converters.class})
 public abstract class AppDatabase extends RoomDatabase {
     private static volatile AppDatabase instance;
@@ -43,6 +46,7 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract WalletSnapshotDao walletSnapshotDao();
     public abstract UserMembershipSummaryDao userMembershipSummaryDao();
     public abstract MembershipPurchaseDao membershipPurchaseDao();
+    public abstract AttendanceDao attendanceDao();
 
     private static final Migration MIGRATION_1_2 = new Migration(1, 2) {
         @Override
@@ -114,6 +118,28 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+
+    public static final Migration MIGRATION_7_8 = new Migration(7, 8) {
+
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+
+            db.execSQL("CREATE TABLE IF NOT EXISTS `attendances` (" +
+                    "`id` TEXT NOT NULL, " +
+                    "`userId` TEXT NOT NULL, " +
+                    "`date` TEXT NOT NULL, " +
+                    "`time` TEXT NOT NULL, " +
+                    "`syncStatus` TEXT NOT NULL DEFAULT 'SYNCED', " +
+                    "`localRevision` INTEGER NOT NULL DEFAULT 0, " +
+                    "PRIMARY KEY(`id`))");
+
+            db.execSQL("CREATE INDEX IF NOT EXISTS " +
+                    "`index_attendances_userId_date` " +
+                    "ON `attendances` (`userId`, `date`)");
+        }
+    };
+
+
     public static AppDatabase getInstance(Context context) {
         if (instance == null) {
             synchronized (AppDatabase.class) {
@@ -127,7 +153,8 @@ public abstract class AppDatabase extends RoomDatabase {
                                     MIGRATION_3_4,
                                     MIGRATION_4_5,
                                     MIGRATION_5_6,
-                                    MIGRATION_6_7)
+                                    MIGRATION_6_7,
+                                    MIGRATION_7_8)
                             .build();
                 }
             }

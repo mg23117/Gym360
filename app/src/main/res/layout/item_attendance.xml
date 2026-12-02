@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- Elemento individual del historial de asistencias.
+     Representa la fecha y hora de ingreso mediante
+     una línea de tiempo vertical. -->
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <!-- Fila principal de la asistencia -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <!-- Tarjeta que muestra el día de la semana
+             y el número del día del mes. -->
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/GymCard"
+            android:layout_width="70dp"
+            android:layout_height="80dp"
+            app:cardUseCompatPadding="false"
+            app:cardElevation="0dp"
+            app:cardCornerRadius="12dp"
+            app:contentPadding="4dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <TextView
+                    android:id="@+id/tvAttendanceDay"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/main_font"
+                    android:textColor="@color/card_accent"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    tools:text="Lun" />
+
+                <TextView
+                    android:id="@+id/tvAttendanceDayNumber"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/main_font"
+                    android:textColor="@color/card_accent"
+                    android:textSize="29sp"
+                    android:textStyle="bold"
+                    tools:text="30" />
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Línea horizontal que conecta la fecha con la entrada. -->
+
+        <View
+            android:layout_width="24dp"
+            android:layout_height="2dp"
+            android:background="@color/gym_pink"
+            android:importantForAccessibility="no" />
+
+        <!-- Tarjeta que contiene la hora de ingreso. -->
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/GymCard"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            app:cardUseCompatPadding="false"
+            app:cardElevation="0dp"
+            app:cardCornerRadius="14dp"
+            app:contentPadding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <!-- Icono de entrada -->
+
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:src="@drawable/ic_attendance_entry"
+                    android:layout_marginEnd="12dp"
+                    android:importantForAccessibility="no"
+                    app:tint="@color/card_accent" />
+
+                <!-- Información de la asistencia -->
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/main_font"
+                        android:text="Hora de entrada"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tvAttendanceTime"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:fontFamily="@font/main_font"
+                        android:textColor="@color/text_primary"
+                        android:textSize="19sp"
+                        android:textStyle="bold"
+                        tools:text="15:35" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </com.google.android.material.card.MaterialCardView>
+
+    </LinearLayout>
+
+    <!-- Conector vertical entre una asistencia y la siguiente.
+         El Adapter lo ocultará en el último elemento de la lista. -->
+
+    <FrameLayout
+        android:id="@+id/attendanceTimelineConnector"
+        android:layout_width="70dp"
+        android:layout_height="24dp"
+        android:importantForAccessibility="no">
+
+        <View
+            android:layout_width="2dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="center"
+            android:background="@color/gym_pink" />
+
+        <!-- Punto central de la línea de tiempo. -->
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="8dp"
+            android:layout_height="8dp"
+            android:layout_gravity="center"
+            app:cardBackgroundColor="@color/gym_pink"
+            app:cardCornerRadius="4dp"
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp" />
+
+    </FrameLayout>
+
+</LinearLayout>

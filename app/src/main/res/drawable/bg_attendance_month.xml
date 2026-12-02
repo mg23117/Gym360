@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- Fondo del selector de meses.
+     Cambia según el estado seleccionado del TextView. -->
+
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Mes seleccionado -->
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/gym_pink" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+
+    <!-- Mes no seleccionado -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+
+</selector>
