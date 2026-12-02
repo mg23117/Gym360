@@ -1,45 +1,119 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="match_parent">
-    <LinearLayout android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="@color/app_background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:text="Ajuste de saldo prepago"
-            android:textSize="18sp" android:textStyle="bold" />
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:textColor="@color/card_accent"
+            android:fontFamily="@font/main_font" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Registra un pago físico o corrige el saldo de un cliente."
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp" />
+
         <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" android:hint="UID del cliente">
+            style="@style/GymTextInputLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:hint="UID del cliente">
+
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etWalletCustomerUid" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:inputType="text" />
+                style="@style/GymTextInputEditText"
+                android:id="@+id/etWalletCustomerUid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text" />
         </com.google.android.material.textfield.TextInputLayout>
-        <RadioGroup android:id="@+id/rgWalletAction" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:orientation="horizontal">
-            <RadioButton android:id="@+id/rbWalletCredit" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:text="Recarga" android:checked="true" />
-            <RadioButton android:id="@+id/rbWalletDebit" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:layout_marginStart="16dp" android:text="Descuento" />
+
+        <RadioGroup
+            android:id="@+id/rgWalletAction"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="8dp">
+
+            <RadioButton
+                android:id="@+id/rbWalletCredit"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:buttonTint="@color/gym_pink"
+                android:textColor="@color/text_primary"
+                android:text="Recarga"
+                android:checked="true" />
+
+            <RadioButton
+                android:id="@+id/rbWalletDebit"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:buttonTint="@color/gym_pink"
+                android:textColor="@color/text_primary"
+                android:text="Descuento" />
         </RadioGroup>
+
         <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:hint="Monto (USD)">
+            style="@style/GymTextInputLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="Monto (USD)">
+
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etWalletAmount" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:inputType="numberDecimal" />
+                style="@style/GymTextInputEditText"
+                android:id="@+id/etWalletAmount"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="numberDecimal" />
         </com.google.android.material.textfield.TextInputLayout>
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:hint="Motivo o referencia del pago físico">
+
+        <com.google.android.material.textfield.TextInputLayout style="@style/GymTextInputLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="Motivo o referencia del pago físico">
+
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etWalletReason" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:inputType="textCapSentences" />
+                style="@style/GymTextInputEditText"
+                android:id="@+id/etWalletReason"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textCapSentences" />
         </com.google.android.material.textfield.TextInputLayout>
+
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnApplyWalletAdjustment" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            style="@style/GymButton.Primary.Large"
+            android:id="@+id/btnApplyWalletAdjustment"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
             android:text="Registrar operación" />
-        <TextView android:id="@+id/tvWalletAdjustmentResult"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" />
+
+        <TextView
+            android:id="@+id/tvWalletAdjustmentResult"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textColor="@color/text_primary"
+            android:textIsSelectable="true"
+            android:accessibilityLiveRegion="polite" />
     </LinearLayout>
 </ScrollView>

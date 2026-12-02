@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
@@ -14,11 +15,15 @@ import androidx.fragment.app.FragmentContainerView;
 import androidx.fragment.app.FragmentManager;
 
 import com.example.gym360.feature.memberships.list.MembershipListFragment;
+import com.example.gym360.feature.store.StoreCatalogFragment;
+import com.example.gym360.feature.store.StoreOrdersFragment;
 import com.google.android.material.navigation.NavigationView;
 
 import android.util.Log;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.auth.FirebaseAuth;
+
+import java.util.function.Supplier;
 
 public class AdminDashboardActivity extends AppCompatActivity {
 
@@ -30,11 +35,13 @@ public class AdminDashboardActivity extends AppCompatActivity {
 
     private FragmentContainerView fragmentContainer;
 
-    private static final String MEMBERSHIP_TAG =
-            "membership_list";
+    private static final String MEMBERSHIP_TAG = "membership_list";
 
-    private static final String MEMBERSHIP_BACKSTACK =
-            "membership_navigation";
+    /*private static final String MEMBERSHIP_BACKSTACK = "membership_navigation";*/
+
+    private static final String INVENTORY_TAG = "store_inventory";
+    private static final String SALES_TAG = "store_orders";
+    private static final String ADMIN_BACKSTACK = "admin_module_navigation";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,6 +62,8 @@ public class AdminDashboardActivity extends AppCompatActivity {
         setupToolbar();
         setupNavigation();
         setupFragmentNavigation();
+        setupDrawerBackNavigation();
+
     }
 
     private void initializeViews() {
@@ -87,9 +96,16 @@ public class AdminDashboardActivity extends AppCompatActivity {
             } else if (itemId == R.id.nav_logout) {
                 drawerLayout.closeDrawer(navigationView);
                 showLogoutConfirmation();
-                return true;
+                /*return true;*/
+                return false;
             } else if (itemId == R.id.nav_clients) {
+                drawerLayout.closeDrawer(navigationView);
                 startActivity(new Intent(this, AdminWalletActivity.class));
+                return false;
+            } else if (itemId == R.id.nav_inventory) {
+                showInventory();
+            } else if (itemId == R.id.nav_sales) {
+                showSalesAndOrders();
             } else {
                 return false;
             }
@@ -108,41 +124,77 @@ public class AdminDashboardActivity extends AppCompatActivity {
         updateContentVisibility();
     }
 
+    private void setupDrawerBackNavigation() {
+        // Si el drawer está visible, Atrás lo cierra antes de abandonar el módulo.
+        // Cuando está cerrado, FragmentManager conserva el manejo normal de Atrás.
+        OnBackPressedCallback drawerBack = new OnBackPressedCallback(
+                drawerLayout.isDrawerVisible(navigationView)) {
+            @Override
+            public void handleOnBackPressed() {
+                drawerLayout.closeDrawer(navigationView);
+            }
+        };
+        getOnBackPressedDispatcher().addCallback(this, drawerBack);
+        drawerLayout.addDrawerListener(new DrawerLayout.SimpleDrawerListener() {
+            @Override
+            public void onDrawerSlide(View drawerView, float slideOffset) {
+                if (drawerView == navigationView) {
+                    drawerBack.setEnabled(slideOffset > 0f);
+                }
+            }
+
+            @Override
+            public void onDrawerOpened(View drawerView) {
+                if (drawerView == navigationView) drawerBack.setEnabled(true);
+            }
+
+            @Override
+            public void onDrawerClosed(View drawerView) {
+                if (drawerView == navigationView) drawerBack.setEnabled(false);
+            }
+        });
+    }
+
     private void showMemberships() {
-        FragmentManager fragmentManager = getSupportFragmentManager();
+        showAdminFragment(MEMBERSHIP_TAG, MembershipListFragment::new);
+    }
 
-        Fragment currentFragment = fragmentManager.findFragmentById(
-                        R.id.adminFragmentContainer
-                );
+    private void showInventory() {
+        showAdminFragment(INVENTORY_TAG, () -> StoreCatalogFragment.newInstance(true));
+    }
 
-        // Evitar abrir repetidamente la misma pantalla.
-        if (currentFragment instanceof MembershipListFragment) {
-            return;
-        }
-
-        fragmentManager.beginTransaction()
-                .setReorderingAllowed(true)
-                .replace(
-                        R.id.adminFragmentContainer,
-                        new MembershipListFragment(),
-                        MEMBERSHIP_TAG
-                )
-                .addToBackStack(MEMBERSHIP_BACKSTACK)
-                .commit();
+    private void showSalesAndOrders() {
+        showAdminFragment(SALES_TAG, StoreOrdersFragment::new);
     }
 
     private void showDashboard() {
+        FragmentManager fragmentManager = getSupportFragmentManager();
+        if (fragmentManager.isStateSaved()) return;
 
-        FragmentManager fragmentManager =
-                getSupportFragmentManager();
-        if (fragmentManager.getBackStackEntryCount() > 0) {
-            fragmentManager.popBackStack(
-                    MEMBERSHIP_BACKSTACK,
-                    FragmentManager.POP_BACK_STACK_INCLUSIVE
-            );
-        } else {
+        fragmentManager.executePendingTransactions();
+        fragmentManager.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        updateContentVisibility();
+    }
+
+    private void showAdminFragment(String tag, Supplier<Fragment> factory) {
+        FragmentManager fragmentManager = getSupportFragmentManager();
+        if (fragmentManager.isStateSaved()) return;
+
+        // Resolver transacciones anteriores antes de comprobar el destino actual.
+        fragmentManager.executePendingTransactions();
+        Fragment currentFragment = fragmentManager.findFragmentById(R.id.adminFragmentContainer);
+        if (currentFragment != null && tag.equals(currentFragment.getTag())) {
             updateContentVisibility();
+            return;
         }
+
+        fragmentManager.popBackStackImmediate(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        fragmentManager.beginTransaction()
+                .setReorderingAllowed(true)
+                .replace(R.id.adminFragmentContainer, factory.get(), tag)
+                .addToBackStack(ADMIN_BACKSTACK)
+                .commit();
+        fragmentManager.executePendingTransactions();
     }
 
     private void updateContentVisibility() {
@@ -150,7 +202,20 @@ public class AdminDashboardActivity extends AppCompatActivity {
         boolean showingFragment = fragment != null;
         dashboardContent.setVisibility(showingFragment ? View.GONE : View.VISIBLE);
         fragmentContainer.setVisibility(showingFragment ? View.VISIBLE : View.GONE);
-        toolbar.setTitle(showingFragment ? "Membresías" : "Panel Administrativo");
+
+        if (fragment == null) {
+            toolbar.setTitle("Panel Administrativo");
+            navigationView.setCheckedItem(R.id.nav_dashboard);
+        } else if (fragment instanceof MembershipListFragment) {
+            toolbar.setTitle("Membresías");
+            navigationView.setCheckedItem(R.id.nav_memberships);
+        } else if (fragment instanceof StoreCatalogFragment) {
+            toolbar.setTitle("Gestión de Inventario");
+            navigationView.setCheckedItem(R.id.nav_inventory);
+        } else if (fragment instanceof StoreOrdersFragment) {
+            toolbar.setTitle("Ventas y pedidos");
+            navigationView.setCheckedItem(R.id.nav_sales);
+        }
     }
 
     private void showLogoutConfirmation() {
@@ -167,15 +232,10 @@ public class AdminDashboardActivity extends AppCompatActivity {
         // Finalizar la sesión de Firebase Authentication.
         FirebaseAuth.getInstance().signOut();
         // Regresar a LoginActivity.
-        Intent intent = new Intent(
-                AdminDashboardActivity.this,
-                LoginActivity.class
-        );
+        Intent intent = new Intent(AdminDashboardActivity.this, LoginActivity.class);
         // Eliminar las Activities anteriores del historial.
-        intent.setFlags(
-                Intent.FLAG_ACTIVITY_NEW_TASK |
-                        Intent.FLAG_ACTIVITY_CLEAR_TASK
-        );
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+
         startActivity(intent);
         finish();
     }

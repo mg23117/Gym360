@@ -27,8 +27,18 @@
 
     <item
         android:id="@+id/nav_store"
-        android:icon="@drawable/ic_admin_inventory"
+        android:icon="@drawable/ic_store"
         android:title="Tienda" />
+
+    <item
+        android:id="@+id/nav_cart"
+        android:icon="@drawable/ic_admin_inventory"
+        android:title="Carrito" />
+
+    <item
+        android:id="@+id/nav_orders"
+        android:icon="@android:drawable/ic_menu_recent_history"
+        android:title="Mis pedidos" />
 
     <item
         android:id="@+id/nav_profile"
