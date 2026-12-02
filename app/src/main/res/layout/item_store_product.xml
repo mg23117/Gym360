@@ -19,7 +19,7 @@
             android:id="@+id/imgStoreProduct"
             android:layout_width="match_parent"
             android:layout_height="115dp"
-            android:scaleType="centerCrop"
+            android:scaleType="fitCenter"
             android:contentDescription="Imagen del producto" />
 
         <TextView
@@ -38,7 +38,7 @@
             android:id="@+id/tvStoreProductPrice"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/gym_pink"
+            android:textColor="@color/text_primary"
             android:textStyle="bold"
             android:textSize="16sp" />
 
@@ -55,7 +55,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:minHeight="40dp"
-            android:textSize="11sp"
+            android:textSize="12sp"
             android:text="Añadir al carrito" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

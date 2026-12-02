@@ -1,62 +1,92 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/GymTextInputLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp"
-        android:background="@color/app_surface">
+        android:hint="Correo o UID del cliente">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Registrar venta presencial"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:textColor="@color/gym_pink" />
-        <EditText
+        <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etCounterCustomer"
+            style="@style/GymTextInputEditText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Correo o UID del cliente"
+            android:inputType="textNoSuggestions"
             android:singleLine="true" />
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnResolveCustomer"
-            style="@style/GymButton.Secondary"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Buscar cliente" />
-        <TextView
-            android:id="@+id/tvCounterCustomer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Selecciona un cliente antes de guardar"
-            android:textColor="@color/text_secondary" />
-        <Spinner
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnResolveCustomer"
+        style="@style/GymButton.Secondary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:layout_marginTop="8dp"
+        android:text="Buscar cliente" />
+
+    <TextView android:id="@+id/tvCounterCustomer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Selecciona un cliente antes de guardar"
+        android:textColor="@color/text_secondary"
+        android:layout_marginTop="6dp" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/GymTextInputLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:hint="Método de pago"
+        app:endIconMode="dropdown_menu">
+
+        <com.google.android.material.textfield.MaterialAutoCompleteTextView
             android:id="@+id/spCounterPayment"
-            android:layout_width="match_parent"
-            android:layout_height="48dp" />
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnCounterAddProduct"
-            style="@style/GymButton.Secondary"
+            style="@style/GymTextInputEditText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="+ Añadir producto" />
-        <LinearLayout
-            android:id="@+id/llCounterProducts"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
-        <TextView
-            android:id="@+id/tvCounterTotal"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Total: $0.00"
-            android:textStyle="bold"
-            android:textColor="@color/text_primary"
-            android:layout_marginTop="10dp" />
-    </LinearLayout>
-</ScrollView>
+            android:inputType="none" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:text="Productos de la venta"
+        android:textStyle="bold"
+        android:textColor="@color/text_primary" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnCounterAddProduct"
+        style="@style/GymButton.Secondary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:layout_marginTop="6dp"
+        android:text="+ Añadir producto" />
+
+    <LinearLayout
+        android:id="@+id/llCounterProducts"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginVertical="12dp"
+        android:background="#40888888" />
+
+    <TextView
+        android:id="@+id/tvCounterTotal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Total estimado: $0.00"
+        android:textStyle="bold"
+        android:textSize="18sp"
+        android:textColor="@color/card_accent" />
+</LinearLayout>

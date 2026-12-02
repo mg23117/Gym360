@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.textfield.TextInputLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/GymTextInputLayout"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:hint="Cantidad">
+
+    <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/etStoreModalQuantity"
+        style="@style/GymTextInputEditText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="number"
+        android:maxLength="2"
+        android:text="1" />
+</com.google.android.material.textfield.TextInputLayout>
