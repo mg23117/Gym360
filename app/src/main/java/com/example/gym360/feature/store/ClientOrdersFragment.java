@@ -15,6 +15,8 @@ import com.example.gym360.data.repository.StoreRepository;
 import com.example.gym360.data.utils.StoreNetworkState;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.firestore.ListenerRegistration;
+
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -23,6 +25,7 @@ import java.util.List;
  */
 public final class ClientOrdersFragment extends Fragment {
     private ListenerRegistration subscription;
+    private final List<StoreOrder> orders = new ArrayList<>();
 
     @Nullable
     @Override
@@ -32,15 +35,14 @@ public final class ClientOrdersFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
-        view.findViewById(R.id.btnOrdersPending).setVisibility(View.GONE);
-        view.findViewById(R.id.btnOrdersCounter).setVisibility(View.GONE);
-        view.findViewById(R.id.btnOrdersHistory).setVisibility(View.GONE);
+        view.findViewById(R.id.scrollOrderTabs).setVisibility(View.GONE);
         view.findViewById(R.id.btnNewCounterSale).setVisibility(View.GONE);
+        ((android.widget.TextView) view.findViewById(R.id.tvStoreOrdersTitle)).setText("Mis pedidos");
         ((android.widget.TextView) view.findViewById(R.id.tvOrderSectionInfo))
                 .setText("Consulta el estado y la entrega de tus compras.");
         RecyclerView recycler = view.findViewById(R.id.recyclerStoreOrders);
         recycler.setLayoutManager(new LinearLayoutManager(requireContext()));
-        StoreOrderAdapter adapter = new StoreOrderAdapter(order -> {
+        StoreOrderAdapter adapter = new StoreOrderAdapter(false, order -> {
             StringBuilder details = new StringBuilder(
                     "ID: " + order.id + "\nEstado: " + order.status + "\n\nProductos:\n");
             for (String line : order.lines)
@@ -48,7 +50,7 @@ public final class ClientOrdersFragment extends Fragment {
             details.append("\nTotal: ").append(StoreRepository.money(order.totalCents));
             details.append("\n");
             if ("READY".equals(order.status))
-                details.append("Tu pedido está listo para retirar en recepción.");
+                details.append("Tu pedido está listo para ser retirado en recepción.");
             else if ("PENDING".equals(order.status))
                 details.append("Estamos preparando tu pedido.");
             else if ("DELIVERED".equals(order.status))
@@ -57,24 +59,33 @@ public final class ClientOrdersFragment extends Fragment {
                 details.append("Pedido reembolsado.");
             else if ("CANCELLED".equals(order.status))
                 details.append("Pedido cancelado.");
-            new MaterialAlertDialogBuilder(requireContext()).setTitle("Detalle del pedido")
-                    .setMessage(details.toString()).setPositiveButton("Cerrar", null).show();
+            StoreUiDialog.message(this, "Detalle del pedido", details.toString());
         });
         recycler.setAdapter(adapter);
-        subscription = new StoreRepository(requireContext()).listenOrders(false, new StoreRepository.OrdersCallback() {
+        StoreRepository repo = new StoreRepository(requireContext());
+        final StoreOrderFilters[] filters = new StoreOrderFilters[1];
+        Runnable render = () -> {
+            List<StoreOrder> filtered = new ArrayList<>(orders);
+            filters[0].apply(filtered);
+            adapter.submit(filtered);
+            view.findViewById(R.id.tvOrdersEmpty).setVisibility(filtered.isEmpty() ? View.VISIBLE : View.GONE);
+        };
+        filters[0] = new StoreOrderFilters(this, view, repo, false, render);
+        subscription = repo.listenOrders(false, new StoreRepository.OrdersCallback() {
             @Override
             public void onOrders(List<StoreOrder> rows, boolean offline) {
-                if (!isAdded())
+                if (!isAdded() || getView() != view)
                     return;
-                adapter.submit(rows);
-                view.findViewById(R.id.tvOrdersEmpty).setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
+                orders.clear();
+                orders.addAll(rows);
+                render.run();
                 view.findViewById(R.id.tvOrdersOffline).setVisibility(
                         offline && !StoreNetworkState.online(requireContext()) ? View.VISIBLE : View.GONE);
             }
 
             @Override
             public void onError(String e) {
-                if (isAdded())
+                if (isAdded() && getView() == view)
                     view.findViewById(R.id.tvOrdersOffline).setVisibility(View.VISIBLE);
             }
         });

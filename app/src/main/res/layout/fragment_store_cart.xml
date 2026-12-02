@@ -4,59 +4,89 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/app_background"
-    android:orientation="vertical"
-    android:padding="16dp">
+    android:orientation="vertical">
 
-    <com.google.android.material.button.MaterialButton
+    <androidx.appcompat.widget.AppCompatImageButton
         android:id="@+id/btnStoreCartBack"
-        style="@style/GymButton.Secondary"
-        android:layout_width="wrap_content"
-        app:icon="@drawable/ic_back"
-        app:iconTint="@color/card_accent"
-        android:layout_height="wrap_content" />
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Carrito de compras"
-        android:textColor="@color/text_primary"
-        android:textStyle="bold"
-        android:textSize="22sp" />
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp"
+        android:padding="10dp"
+        android:scaleType="fitCenter"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        app:srcCompat="@drawable/ic_back"
+        app:tint="@color/card_accent"
+        android:contentDescription="Volver a tienda" />
 
     <TextView
         android:id="@+id/tvStoreCartHint"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Los precios y existencias se validan al confirmar."
+        android:layout_marginHorizontal="16dp"
         android:textColor="@color/text_secondary"
-        android:textSize="12sp" />
+        android:textSize="12sp"
+        android:visibility="gone"
+        android:paddingBottom="8dp" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerStoreCart"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1" />
+        android:layout_weight="1"
+        android:paddingHorizontal="12dp"
+        android:paddingBottom="12dp"
+        android:clipToPadding="false" />
 
-    <TextView
-        android:id="@+id/tvStoreCartTotal"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Total: $0.00"
-        android:textColor="@color/text_primary"
-        android:textStyle="bold"
-        android:textSize="20sp" />
+        android:orientation="vertical"
+        android:background="@color/app_background"
+        android:elevation="5dp"
+        android:padding="16dp">
 
-    <TextView
-        android:id="@+id/tvStoreCartBalance"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Saldo: consultando…"
-        android:textColor="@color/text_secondary" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="14dp">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnStoreCheckout"
-        style="@style/GymButton.Primary"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Finalizar pedido" />
+            <TextView
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="Total:"
+                android:textColor="@color/text_primary"
+                android:textStyle="bold"
+                android:textSize="18sp" />
+
+            <TextView
+                android:id="@+id/tvStoreCartTotal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="$0.00"
+                android:textColor="@color/text_primary"
+                android:textStyle="bold"
+                android:textSize="18sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvStoreCartBalance"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:textColor="@color/text_secondary" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnStoreCheckout"
+            style="@style/GymButton.Primary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:textSize="18sp"
+            android:text="Finalizar pedido" />
+    </LinearLayout>
 </LinearLayout>

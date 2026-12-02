@@ -36,10 +36,10 @@
             android:id="@+id/btnStoreCart"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            app:srcCompat="@drawable/ic_admin_inventory"
+            android:src="@drawable/ic_shopping_cart"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Abrir carrito"
-            app:tint="@color/card_accent" />
+            app:tint="@color/text_primary" />
     </LinearLayout>
 
     <com.google.android.material.textfield.TextInputLayout
@@ -51,7 +51,8 @@
         android:hint="Buscar por nombre, categoría o ID">
 
         <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/etStoreSearch" style="@style/GymTextInputEditText"
+            android:id="@+id/etStoreSearch"
+            style="@style/GymTextInputEditText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:singleLine="true"

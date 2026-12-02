@@ -13,6 +13,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.app.Activity;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -24,6 +25,8 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import android.Manifest;
 import android.content.pm.PackageManager;
 import android.os.Build;
+
+import androidx.appcompat.widget.PopupMenu;
 import androidx.core.content.ContextCompat;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -149,7 +152,7 @@ public final class StoreCatalogFragment extends Fragment {
         });
         String[] modes = { "Nombre A-Z", "Nombre Z-A", "Precio: menor a mayor", "Precio: mayor a menor" };
         sort.setAdapter(new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_dropdown_item, modes));
-        sort.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+        sort.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(android.widget.AdapterView<?> p, View v, int pos, long id) {
                 filter();
@@ -164,16 +167,14 @@ public final class StoreCatalogFragment extends Fragment {
             Chip chip = new Chip(requireContext());
             chip.setText(cat);
             chip.setCheckable(true);
-            if (admin) {
-                int[][] states = {{android.R.attr.state_checked}, {}};
-                chip.setChipBackgroundColor(new ColorStateList(states, new int[]{
-                        ContextCompat.getColor(requireContext(), R.color.gym_pink),
-                        ContextCompat.getColor(requireContext(), R.color.app_surface)}));
-                chip.setTextColor(new ColorStateList(states, new int[]{
-                        ContextCompat.getColor(requireContext(), R.color.white),
-                        ContextCompat.getColor(requireContext(), R.color.text_primary)}));
-                chip.setCheckedIconVisible(false);
-            }
+            int[][] states = {{android.R.attr.state_checked}, {}};
+            chip.setChipBackgroundColor(new ColorStateList(states, new int[]{
+                    ContextCompat.getColor(requireContext(), R.color.gym_pink),
+                    ContextCompat.getColor(requireContext(), R.color.app_surface)}));
+            chip.setTextColor(new ColorStateList(states, new int[]{
+                    ContextCompat.getColor(requireContext(), R.color.white),
+                    ContextCompat.getColor(requireContext(), R.color.text_primary)}));
+            chip.setCheckedIconVisible(false);
             chip.setChecked(cat.equals("Todas"));
             chip.setOnClickListener(v -> {
                 category = cat;
@@ -202,6 +203,10 @@ public final class StoreCatalogFragment extends Fragment {
                 else
                     addCart(p);
             }
+
+            @Override public void more(StoreProduct p, View anchor) {
+                if (admin) openAdminActions(p, anchor);
+            }
         });
         list.setAdapter(adapter);
         FloatingActionButton add = view.findViewById(R.id.fabStoreAddProduct);
@@ -221,7 +226,7 @@ public final class StoreCatalogFragment extends Fragment {
         listener = repo.listenProducts(admin, new StoreRepository.CatalogCallback() {
             @Override
             public void onState(boolean fromCache, int pending) {
-                if (!isAdded())
+                if (!isAdded() || getView() == null)
                     return;
                 catalogError = false;
                 productPending = pending;
@@ -356,7 +361,7 @@ public final class StoreCatalogFragment extends Fragment {
     }
 
     private void openAdminActions(StoreProduct p, View anchor) {
-        androidx.appcompat.widget.PopupMenu menu = new androidx.appcompat.widget.PopupMenu(requireContext(), anchor);
+        PopupMenu menu = new PopupMenu(requireContext(), anchor);
         menu.getMenu().add(0, 1, 0, "Ajustar existencias");
         menu.getMenu().add(0, 2, 1, p.active ? "Desactivar producto" : "Reactivar producto");
         menu.setOnMenuItemClickListener(item -> {
@@ -370,7 +375,7 @@ public final class StoreCatalogFragment extends Fragment {
             new MaterialAlertDialogBuilder(requireContext()).setTitle("Desactivar producto")
                     .setMessage("Se ocultará de la tienda. El stock y las ventas históricas se conservan.")
                     .setNegativeButton("Cancelar", null).setPositiveButton("Desactivar", (d, w) -> {
-                        android.content.Context app = requireContext().getApplicationContext();
+                        Context app = requireContext().getApplicationContext();
                         String uid = StoreRepository.currentUid();
                         boolean queued = !StoreNetworkState.online(app);
                         repo.softDelete(current, new StoreRepository.Callback() {
