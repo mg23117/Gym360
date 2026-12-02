@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- Pantalla principal de asistencias del cliente.
+     Contiene el resumen mensual, filtros por periodo,
+     estado de sincronización e historial de asistencias. -->
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="@color/app_background">
+
+    <!-- ========================================== -->
+    <!-- TARJETA DE RESUMEN MENSUAL                  -->
+    <!-- ========================================== -->
+    <com.google.android.material.card.MaterialCardView
+        style="@style/GymCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        app:cardUseCompatPadding="false"
+        app:contentPadding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- Encabezado de la tarjeta -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/main_font"
+                android:text="Resumen mensual"
+                android:textColor="@color/text_primary"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <!-- Total de asistencias y gráfico circular -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <!-- Información numérica del mes -->
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvAttendanceTotal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/main_font"
+                        android:text="0"
+                        android:textColor="@color/card_accent"
+                        android:textSize="42sp"
+                        android:textStyle="bold"
+                        tools:text="6" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/main_font"
+                        android:text="Total de asistencias"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/tvAttendanceDistinctDays"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:fontFamily="@font/main_font"
+                        android:text="0 días con registros"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp"
+                        tools:text="4 días con registros" />
+
+                </LinearLayout>
+
+                <!-- Gráfico circular personalizado -->
+
+                <com.example.gym360.feature.attendances.list.AttendanceDonutView
+                    android:id="@+id/attendanceDonut"
+                    android:layout_width="108dp"
+                    android:layout_height="108dp"
+                    android:layout_marginStart="8dp" />
+
+            </LinearLayout>
+
+            <!-- Separador del resumen y los filtros -->
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="14dp"
+                android:background="@color/text_secondary"
+                android:alpha="0.18" />
+
+            <!-- ========================================== -->
+            <!-- SELECTOR DE AÑO                            -->
+            <!-- ========================================== -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <ImageButton
+                    android:id="@+id/btnAttendancePreviousYear"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_attendance_chevron_left"
+                    android:contentDescription="Año anterior"
+                    android:padding="12dp" />
+
+                <TextView
+                    android:id="@+id/tvAttendanceYear"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/main_font"
+                    android:textColor="@color/text_primary"
+                    android:textSize="17sp"
+                    android:textStyle="bold"
+                    android:gravity="center"
+                    tools:text="2026" />
+
+                <ImageButton
+                    android:id="@+id/btnAttendanceNextYear"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_attendance_chevron_right"
+                    android:contentDescription="Año siguiente"
+                    android:padding="12dp" />
+
+            </LinearLayout>
+
+            <!-- ========================================== -->
+            <!-- SELECTOR HORIZONTAL DE MESES                -->
+            <!-- ========================================== -->
+            <HorizontalScrollView
+                android:id="@+id/attendanceMonthsScroll"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none"
+                android:fillViewport="false"
+                android:overScrollMode="never">
+
+                <!-- Los doce meses se generarán desde Java
+                     para evitar repetir doce TextView en XML. -->
+                <LinearLayout
+                    android:id="@+id/llAttendanceMonths"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical" />
+
+            </HorizontalScrollView>
+
+        </LinearLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- ========================================== -->
+    <!-- ESTADO DE SINCRONIZACIÓN                    -->
+    <!-- ========================================== -->
+    <TextView
+        android:id="@+id/tvAttendanceSyncStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:padding="10dp"
+        android:background="@drawable/bg_gym_plan_card"
+        android:fontFamily="@font/main_font"
+        android:text="Consultando asistencias…"
+        android:textColor="@color/text_secondary"
+        android:textSize="12sp"
+        android:accessibilityLiveRegion="polite" />
+
+    <!-- ========================================== -->
+    <!-- ENCABEZADO DEL HISTORIAL                    -->
+    <!-- ========================================== -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="10dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="@font/main_font"
+            android:text="Historial de asistencias"
+            android:textColor="@color/text_primary"
+            android:textSize="19sp"
+            android:textStyle="bold" />
+
+        <!-- Acceso para regresar al periodo actual. -->
+        <TextView
+            android:id="@+id/btnAttendanceCurrentMonth"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:paddingHorizontal="8dp"
+            android:gravity="center"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:fontFamily="@font/main_font"
+            android:text="Mes actual"
+            android:textColor="@color/card_accent"
+            android:textStyle="bold"
+            android:textSize="12sp" />
+
+    </LinearLayout>
+
+    <!-- ========================================== -->
+    <!-- CONTENEDOR DEL HISTORIAL                    -->
+    <!-- ========================================== -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- Lista de asistencias ordenadas cronológicamente. -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvAttendances"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="12dp"
+            android:overScrollMode="never"
+            tools:listitem="@layout/item_attendance" />
+
+        <!-- Estado vacío cuando el mes no tiene registros. -->
+        <LinearLayout
+            android:id="@+id/llAttendanceEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="12dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="54dp"
+                android:layout_height="54dp"
+                android:src="@drawable/ic_admin_attendance"
+                android:importantForAccessibility="no"
+                android:alpha="0.7"
+                app:tint="@color/card_accent" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:fontFamily="@font/main_font"
+                android:text="No hay asistencias guardadas"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:gravity="center" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:fontFamily="@font/main_font"
+                android:text="Los registros del mes seleccionado aparecerán cuando estén disponibles."
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp"
+                android:gravity="center" />
+
+        </LinearLayout>
+
+    </FrameLayout>
+
+</LinearLayout>

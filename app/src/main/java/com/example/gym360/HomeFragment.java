@@ -22,6 +22,10 @@ import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.MarkerOptions;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.example.gym360.data.local.AppDatabase;
+import com.example.gym360.data.repository.AttendanceRepositoryImpl;
+import com.example.gym360.data.sync.AttendanceAutoSync;
+import com.example.gym360.domain.repository.AttendanceRepository;
 
 import java.util.Locale;
 
@@ -29,6 +33,8 @@ public class HomeFragment extends Fragment implements OnMapReadyCallback {
     private ClientAccountAutoSync autoSync;
     private TextView syncStatus;
     private boolean sawOffline;
+    // Controlador para mantener actualizada la última asistencia.
+    private AttendanceAutoSync attendanceAutoSync;
 
     public HomeFragment() { super(R.layout.fragment_home); }
 
@@ -40,10 +46,31 @@ public class HomeFragment extends Fragment implements OnMapReadyCallback {
         TextView remaining = view.findViewById(R.id.tvHomeDays);
         TextView expiry = view.findViewById(R.id.tvHomeExpiry);
         TextView balance = view.findViewById(R.id.tvHomeBalance);
+        TextView latestAttendance = view.findViewById(R.id.tvHomeAttendance);
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
 
         if (user != null) {
             String uid = user.getUid();
+
+            // ÚLTIMA ASISTENCIA DEL CLIENTE
+            // Crear el repositorio utilizando la base de datos local de Room.
+            AttendanceRepository attendanceRepository = new AttendanceRepositoryImpl(requireContext(), AppDatabase.getInstance(requireContext()).attendanceDao());
+
+            // Observar la asistencia más reciente.
+            // LiveData actualizará el texto cuando Room reciba cambios.
+            attendanceRepository.observeLatestAttendance(uid).observe(getViewLifecycleOwner(), attendance -> {
+                        if (attendance == null) {
+                            latestAttendance.setText("No hay asistencias guardadas");
+                            return;
+                        }
+                        // Mostrar la fecha y hora en un formato legible.
+                        latestAttendance.setText(attendance.getFormattedDate() + "\nHora de entrada: " + attendance.getFormattedTime());
+                    });
+
+            // Escuchar cambios remotos mientras Inicio esté visible.
+            // No se utiliza un StatusListener porque Inicio ya cuenta con un indicador de sincronización para saldo y membresía.
+            attendanceAutoSync = new AttendanceAutoSync(attendanceRepository, uid, null);
+
             ClientAccountRepository account = new ClientAccountRepository(requireContext());
             account.observeWallet(uid).observe(getViewLifecycleOwner(), wallet -> {
                 balance.setText(wallet == null ? "Sin datos" : String.format(Locale.US, "$%.2f", wallet.balanceCents / 100.0));});
@@ -80,9 +107,11 @@ public class HomeFragment extends Fragment implements OnMapReadyCallback {
             });
         } else {
             syncStatus.setText("Inicia sesión para consultar tus datos");
+            latestAttendance.setText("Inicia sesión para consultar tus asistencias");
         }
         view.findViewById(R.id.btnExtendMembership).setOnClickListener(v -> openMemberships());
         view.findViewById(R.id.cardQuickMemberships).setOnClickListener(v -> openMemberships());
+        view.findViewById(R.id.tvGoAttendances).setOnClickListener(v -> openAttendances());
         view.findViewById(R.id.tvGoWallet).setOnClickListener(v -> openWallet());
         view.findViewById(R.id.cardQuickHistory).setOnClickListener(v -> openWallet());
         view.findViewById(R.id.cardQuickExercises).setOnClickListener(v ->
@@ -102,19 +131,42 @@ public class HomeFragment extends Fragment implements OnMapReadyCallback {
         ((TextView) view.findViewById(R.id.tvHomeAttendance)).setText("Aún no hay asistencias disponibles en este módulo");
     }
 
-    @Override public void onStart() {
+    @Override
+    public void onStart() {
         super.onStart();
-        if (autoSync != null) autoSync.start();
+
+        // Actualizar información de saldo y membresía.
+        if (autoSync != null) {
+            autoSync.start();
+        }
+
+        // Actualizar automáticamente la última asistencia.
+        if (attendanceAutoSync != null) {
+            attendanceAutoSync.start();
+        }
     }
 
     @Override public void onStop() {
-        if (autoSync != null) autoSync.stop();
+        // Detener los listeners para evitar consultas innecesarias cuando el usuario abandona la pantalla de Inicio.
+        if (autoSync != null) {
+            autoSync.stop();
+        }
+
+        if (attendanceAutoSync != null) {
+            attendanceAutoSync.stop();
+        }
+
         super.onStop();
     }
 
     private void openMemberships() {
         if (getActivity() instanceof HomeActivity) ((HomeActivity) getActivity()).openMemberships();
     }
+
+    private void openAttendances() {
+        if (getActivity() instanceof HomeActivity) ((HomeActivity) getActivity()).openAttendances();
+    }
+
     private void openWallet() {
         if (getActivity() instanceof HomeActivity) ((HomeActivity) getActivity()).openWallet();
     }

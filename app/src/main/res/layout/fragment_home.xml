@@ -169,6 +169,25 @@
                     android:textSize="13sp"
                     android:textColor="@color/text_secondary" />
 
+
+                <!-- Acceso directo al historial completo de asistencias. -->
+                <TextView
+                    android:id="@+id/tvGoAttendances"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:layout_gravity="end"
+                    android:minHeight="48dp"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="4dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:fontFamily="@font/main_font"
+                    android:text="Ver historial de asistencias ›"
+                    android:textColor="@color/card_accent"
+                    android:textStyle="bold"
+                    android:textSize="13sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
