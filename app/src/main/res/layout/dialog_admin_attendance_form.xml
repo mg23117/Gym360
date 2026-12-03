@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- Formulario reutilizable para registrar o editar asistencias. -->
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/GymModalContainer"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    app:cardUseCompatPadding="false">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- El título cambia según la operación. -->
+        <TextView
+            android:id="@+id/tvAttendanceFormTitle"
+            style="@style/GymModalTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/gym_pink"
+            android:gravity="center"
+            android:padding="16dp"
+            android:text="Registrar asistencia"/>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <!-- Información del cliente: solo lectura. -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Cliente"
+                    android:textColor="@color/text_primary"
+                    android:textStyle="bold"/>
+
+                <TextView
+                    android:id="@+id/tvAttendanceFormClientName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="15sp"/>
+
+                <TextView
+                    android:id="@+id/tvAttendanceFormClientUid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"/>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="12dp"
+                    android:background="@color/text_secondary"
+                    android:alpha="0.2"/>
+
+                <!-- Selector de fecha. -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="Fecha"
+                    android:textColor="@color/text_primary"
+                    android:textStyle="bold"/>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSelectAttendanceDate"
+                    style="@style/GymButton.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:gravity="start|center_vertical"
+                    android:text="Elegir fecha"
+                    android:textAllCaps="false"
+                    app:icon="@drawable/ic_attendance_calendar"
+                    app:iconGravity="end"
+                    app:iconTint="@color/card_accent"/>
+
+                <!-- Selector de hora. -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:layout_marginBottom="6dp"
+                    android:text="Hora"
+                    android:textColor="@color/text_primary"
+                    android:textStyle="bold"/>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSelectAttendanceTime"
+                    style="@style/GymButton.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:gravity="start|center_vertical"
+                    android:text="Elegir hora"
+                    android:textAllCaps="false"
+                    app:icon="@drawable/ic_attendance_clock"
+                    app:iconGravity="end"
+                    app:iconTint="@color/card_accent"/>
+
+                <!-- Mensaje de validación del formulario. -->
+                <TextView
+                    android:id="@+id/tvAttendanceFormError"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:textColor="@color/card_accent"
+                    android:textSize="12sp"
+                    android:visibility="gone"/>
+
+                <!-- Acciones del formulario. -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSaveAdminAttendance"
+                        style="@style/GymButton.Primary"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:text="Registrar"/>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCancelAdminAttendance"
+                        style="@style/GymButton.Secondary"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="8dp"
+                        android:text="Cancelar"/>
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+        </ScrollView>
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

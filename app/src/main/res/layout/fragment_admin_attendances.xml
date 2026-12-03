@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- Pantalla principal de Gestión de Asistencias. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/app_background"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <!-- Buscador local por nombre o UID del cliente. -->
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/GymSearchBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Buscar por nombre o UID"
+        app:endIconMode="clear_text">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/etSearchAttendanceClient"
+            style="@style/GymTextInputEditText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:singleLine="true"/>
+
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Cantidad de clientes encontrados. -->
+    <TextView
+        android:id="@+id/tvAttendanceClientTotal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="6dp"
+        android:fontFamily="@font/main_font"
+        android:text="Consultando clientes…"
+        android:textColor="@color/text_secondary"
+        android:textSize="13sp"/>
+
+    <!-- Indicador de operaciones pendientes de sincronización. -->
+    <TextView
+        android:id="@+id/tvAttendancePendingSync"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_gym_plan_card"
+        android:fontFamily="@font/main_font"
+        android:padding="10dp"
+        android:textColor="@color/text_primary"
+        android:textSize="13sp"
+        android:visibility="gone"/>
+
+    <!-- Listado y mensaje de estado vacío. -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerAttendanceClients"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="16dp"/>
+
+        <TextView
+            android:id="@+id/tvAttendanceClientsEmpty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:fontFamily="@font/main_font"
+            android:padding="24dp"
+            android:text="Consultando clientes…"
+            android:textColor="@color/text_secondary"
+            android:textSize="15sp"/>
+
+    </FrameLayout>
+
+</LinearLayout>

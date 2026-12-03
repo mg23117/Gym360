@@ -71,6 +71,7 @@
 
                     <!-- Tarjeta 1: Asistencias -->
                     <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/cardAdminTodayAttendances"
                         style="@style/GymCard"
                         android:layout_width="0dp"
                         android:layout_height="116dp"
@@ -79,7 +80,10 @@
                         android:layout_marginBottom="16dp"
                         app:contentPadding="0dp"
                         android:padding="0dp"
-                        android:clipToOutline="true">
+                        android:clipToOutline="true"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:foreground="?attr/selectableItemBackground">
 
                         <FrameLayout
                             android:layout_width="match_parent"
@@ -136,7 +140,7 @@
                                         android:layout_height="30dp"
                                         android:contentDescription="Asistencias hoy"
                                         android:src="@drawable/ic_admin_attendance"
-                                        app:tint="@color/gym_plum"/>
+                                        app:tint="@color/gym_pink" />
                                 </LinearLayout>
                             </LinearLayout>
 
