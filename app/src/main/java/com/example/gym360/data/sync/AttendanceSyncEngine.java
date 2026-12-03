@@ -10,6 +10,14 @@ import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.Source;
+import com.example.gym360.data.local.AppDatabase;
+import com.example.gym360.data.local.dao.AttendancePendingDao;
+import com.example.gym360.data.local.entity.AttendancePendingEntity;
+import com.example.gym360.data.local.entity.AdminClientEntity;
+
+import com.example.gym360.data.remote.firebase.firestore.AdminClientFirestoreDataSource;
+
+import java.util.ArrayList;
 
 import java.util.concurrent.TimeUnit;
 
@@ -23,6 +31,8 @@ public final class AttendanceSyncEngine {
 
     // Evita que dos sincronizaciones se ejecuten simultáneamente.
     private static final Object SYNC_LOCK = new Object();
+    // Limita la cantidad de operaciones enviadas por ejecución. Evita que un único Worker realice demasiadas peticiones.
+    private static final int MAX_CHANGES_PER_RUN = 10;
     private final AttendanceDao dao;
     private final AttendanceFirestoreDataSource remote;
 
@@ -72,30 +82,107 @@ public final class AttendanceSyncEngine {
     }
 
 
-    // Descarga todas las asistencias para el módulo administrativo.
-    // Verifica la sesión y los permisos del administrador antes de consultar la colección completa.
-    // Utiliza el mismo bloqueo de sincronización que el cliente para evitar descargas concurrentes sobre Room.
-    public int syncAdminBlocking(String adminUid) throws Exception {
-
+    /**
+     * Ejecuta la sincronización administrativa completa.
+     *
+     * 1. Verifica la identidad y los permisos administrativos.
+     * 2. Obtiene las operaciones pendientes desde Room.
+     * 3. Envía las modificaciones y eliminaciones a Firestore.
+     * 4. Descarga el historial completo y el directorio de clientes.
+     * 5. Actualiza Room y confirma las operaciones enviadas.
+     *
+     * Utiliza el mismo bloqueo que la sincronización del cliente.
+     */
+    public int syncAdminBlocking(String adminUid, AppDatabase database) throws Exception {
         synchronized (SYNC_LOCK) {
-
-            // Verificar que la sesión pertenece al administrador que solicitó la sincronización.
             assertSameUser(adminUid);
+            assertAdminPermissions(adminUid);
+            AttendancePendingDao pendingDao = database.attendancePendingDao();
 
-            // Confirmar los permisos administrativos desde el servidor.
-            DocumentSnapshot adminDocument = Tasks.await(
-                    FirebaseFirestore.getInstance().collection("admin_users").document(adminUid).get(Source.SERVER), 25, TimeUnit.SECONDS
-            );
+            // Obtener una copia de las operaciones que se enviarán.
+            List<AttendancePendingEntity> pending = pendingDao.getPendingOperations(adminUid);
+            // Conservar las operaciones confirmadas durante esta ejecución.
+            List<AttendancePendingEntity> confirmed = new ArrayList<>();
 
-            if (!adminDocument.exists()) {
-                throw new SecurityException("No tienes permisos administrativos");
+            int limit = Math.min(pending.size(), MAX_CHANGES_PER_RUN);
+
+            // SUBIR OPERACIONES PENDIENTES
+            for (int i = 0; i < limit; i++) {
+                assertSameUser(adminUid);
+                AttendancePendingEntity operation = pending.get(i);
+
+                // Protección adicional contra operaciones ajenas.
+                if (!adminUid.equals(operation.getAdminUid())) {
+                    throw new SecurityException("La operación pertenece a otro administrador");
+                }
+
+                if (AttendancePendingEntity.PENDING_UPSERT.equals(operation.getSyncStatus())) {
+                    // Convertir la operación local en una entidad
+                    // compatible con AttendanceFirestoreDataSource.
+                    AttendanceEntity attendance = new AttendanceEntity(operation.getAttendanceId(), operation.getUserId(),
+                                    operation.getDate(),
+                                    operation.getTime(),
+                                    AttendanceEntity.SYNCED,
+                                    operation.getLocalRevision());
+
+                    // Utilizar el mismo UUID evita duplicados cuando una operación debe reintentarse.
+                    remote.upsert(attendance);
+
+                } else if (AttendancePendingEntity.PENDING_DELETE.equals(operation.getSyncStatus())) {
+                    remote.delete(operation.getAttendanceId());
+                } else {
+                    throw new IllegalArgumentException("Estado de sincronización desconocido");
+                }
+
+                assertSameUser(adminUid);
+                // Firestore confirmó la escritura.
+                // Todavía no eliminamos la operación local: primero necesitamos actualizar la tabla confirmada.
+                confirmed.add(operation);
             }
 
+            // DESCARGAR ASISTENCIAS Y CLIENTES
             assertSameUser(adminUid);
-            List<AttendanceEntity> downloaded = remote.fetchAll(); // Descargar todas las asistencias del gimnasio.
-            assertSameUser(adminUid);  // No guardar información si cambió la sesión.
-            dao.mergeAdminServerSnapshot(downloaded); // Actualizar Room mediante una transacción.
-            return downloaded.size();
+            List<AttendanceEntity> downloaded = remote.fetchAll();
+            assertSameUser(adminUid);
+
+            AdminClientFirestoreDataSource clientRemote = new AdminClientFirestoreDataSource(FirebaseFirestore.getInstance());
+            List<AdminClientEntity> clients = clientRemote.fetchAll(adminUid);
+            assertSameUser(adminUid);
+
+
+            // CONFIRMAR OPERACIONES EN ROOM
+            // La actualización de las asistencias, el directorio y la eliminación de operaciones confirmadas se realizan en una sola transacción.
+            // Esto evita que una asistencia desaparezca temporalmente entre ambas tablas.
+            database.runInTransaction(() -> {
+                assertSameUser(adminUid);
+                // Actualizar la copia local de todas las asistencias.
+                dao.mergeAdminServerSnapshot(downloaded);
+                // Actualizar el directorio del administrador.
+                database.adminClientDao().replaceServerSnapshot(adminUid, clients);
+
+                // Retirar únicamente las revisiones confirmadas.
+                for (AttendancePendingEntity operation : confirmed) {
+                    pendingDao.removeConfirmedOperation(adminUid, operation.getAttendanceId(), operation.getLocalRevision()
+                    );
+                }
+            });
+            return confirmed.size();
         }
+    }
+
+    // Confirma los permisos administrativos directamente desde Firebase Firestore.
+    // No utiliza la autorización local en memoria porque WorkManager puede ejecutarse después de que Android haya recreado el proceso de la aplicación.
+    private static void assertAdminPermissions(String adminUid) throws Exception {
+        assertSameUser(adminUid);
+        DocumentSnapshot adminDocument = Tasks.await(
+                FirebaseFirestore.getInstance().collection("admin_users").document(adminUid).get(Source.SERVER), 25, TimeUnit.SECONDS);
+
+        if (adminDocument.getMetadata().isFromCache() || adminDocument.getMetadata().hasPendingWrites()) {
+            throw new IllegalStateException("No se pudieron confirmar los permisos administrativos");
+        }
+        if (!adminDocument.exists()) {
+            throw new SecurityException("No tienes permisos administrativos");
+        }
+        assertSameUser(adminUid);
     }
 }

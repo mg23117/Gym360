@@ -14,6 +14,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentContainerView;
 import androidx.fragment.app.FragmentManager;
 
+import com.example.gym360.core.auth.AdminAttendanceSession;
 import com.example.gym360.feature.dashboard.AdminDashboardMetricsController;
 import com.example.gym360.feature.memberships.list.MembershipListFragment;
 import com.example.gym360.feature.store.StoreCatalogFragment;
@@ -28,6 +29,7 @@ import android.widget.TextView;
 import com.example.gym360.feature.attendances.admin.AdminAttendanceDashboardController;
 import com.example.gym360.data.sync.AdminAttendanceSyncScheduler;
 import com.google.firebase.auth.FirebaseUser;
+
 
 import java.util.function.Supplier;
 
@@ -280,6 +282,9 @@ public class AdminDashboardActivity extends AppCompatActivity {
 
 
     private void logout() {
+        // Revocar la autorización administrativa local.
+        AdminAttendanceSession.clear();
+
         if (attendanceDashboardController != null) { // Detener la observación de información administrativa.
             attendanceDashboardController.stop();
         }

@@ -17,6 +17,7 @@ import com.google.firebase.auth.FirebaseUser;
 
 import com.example.gym360.core.auth.AdminRoleChecker;
 import com.example.gym360.data.sync.MembershipSyncScheduler;
+import com.example.gym360.core.auth.AdminAttendanceSession;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -56,17 +57,15 @@ public class MainActivity extends AppCompatActivity {
 
                         @Override
                         public void onSuccess(boolean isAdmin) {
-
                             if (isAdmin) {
+                                // Recuperar la autorización administrativa
+                                // después de verificar el rol desde Firestore.
+                                AdminAttendanceSession.authorize(user.getUid());
 
-                                MembershipSyncScheduler.enqueue(
-                                        getApplicationContext()
-                                );
-
+                                MembershipSyncScheduler.enqueue(getApplicationContext());
                                 openActivity(AdminDashboardActivity.class);
-
                             } else {
-
+                                AdminAttendanceSession.clear();
                                 openActivity(HomeActivity.class);
                             }
                         }
