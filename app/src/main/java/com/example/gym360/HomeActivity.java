@@ -12,6 +12,7 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
+import com.example.gym360.feature.exercises.ExerciseCatalogFragment;
 import com.example.gym360.feature.store.ClientOrdersFragment;
 import com.example.gym360.feature.store.StoreCartFragment;
 import com.example.gym360.feature.store.StoreCatalogFragment;
@@ -52,6 +53,7 @@ public class HomeActivity extends AppCompatActivity {
             else if (id == R.id.nav_memberships) openMemberships();
             else if (id == R.id.nav_attendance) openAttendances();
             else if (id == R.id.nav_wallet) openWallet();
+            else if (id == R.id.nav_exercises) openExercises();
             else if (id == R.id.nav_store) openStore();
             else if (id == R.id.nav_cart) openCart();
             else if (id == R.id.nav_orders) openOrders();
@@ -105,6 +107,11 @@ public class HomeActivity extends AppCompatActivity {
     public void openStore() {
         navigationView.setCheckedItem(R.id.nav_store);
         showFragment(StoreCatalogFragment.newInstance(false), "Tienda");
+    }
+
+    public void openExercises() {
+        navigationView.setCheckedItem(R.id.nav_exercises);
+        showFragment(ExerciseCatalogFragment.newInstance(false), "Ejercicios");
     }
 
     public void openCart() {

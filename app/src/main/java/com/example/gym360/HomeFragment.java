@@ -114,11 +114,8 @@ public class HomeFragment extends Fragment implements OnMapReadyCallback {
         view.findViewById(R.id.tvGoAttendances).setOnClickListener(v -> openAttendances());
         view.findViewById(R.id.tvGoWallet).setOnClickListener(v -> openWallet());
         view.findViewById(R.id.cardQuickHistory).setOnClickListener(v -> openWallet());
-        view.findViewById(R.id.cardQuickExercises).setOnClickListener(v ->
-                Toast.makeText(requireContext(), "Módulo de ejercicios próximamente", Toast.LENGTH_SHORT).show());
-        view.findViewById(R.id.cardQuickStore).setOnClickListener(v -> {
-            if (getActivity() instanceof HomeActivity) ((HomeActivity) getActivity()).openStore();
-        });
+        view.findViewById(R.id.cardQuickExercises).setOnClickListener(v -> { openExercises();});
+        view.findViewById(R.id.cardQuickStore).setOnClickListener(v -> { openStore();});
         SupportMapFragment map = (SupportMapFragment) getChildFragmentManager().findFragmentById(R.id.mapFragment);
 
         if (map != null) map.getMapAsync(this);
@@ -169,6 +166,14 @@ public class HomeFragment extends Fragment implements OnMapReadyCallback {
 
     private void openWallet() {
         if (getActivity() instanceof HomeActivity) ((HomeActivity) getActivity()).openWallet();
+    }
+
+    private void openExercises(){
+        if (getActivity() instanceof HomeActivity) ((HomeActivity) getActivity()).openExercises();
+    }
+
+    private void openStore(){
+        if (getActivity() instanceof HomeActivity) ((HomeActivity) getActivity()).openStore();
     }
 
     @Override

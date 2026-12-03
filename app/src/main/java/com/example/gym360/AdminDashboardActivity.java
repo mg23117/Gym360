@@ -19,6 +19,7 @@ import com.example.gym360.feature.dashboard.AdminDashboardMetricsController;
 import com.example.gym360.feature.memberships.list.MembershipListFragment;
 import com.example.gym360.feature.store.StoreCatalogFragment;
 import com.example.gym360.feature.store.StoreOrdersFragment;
+import com.example.gym360.feature.exercises.ExerciseCatalogFragment;
 import com.google.android.material.navigation.NavigationView;
 
 import android.util.Log;
@@ -51,6 +52,8 @@ public class AdminDashboardActivity extends AppCompatActivity {
 
     private static final String INVENTORY_TAG = "store_inventory";
     private static final String SALES_TAG = "store_orders";
+
+    private static final String EXERCISE_TAG = "exercise_catalog";
     private static final String ADMIN_BACKSTACK = "admin_module_navigation";
 
     @Override
@@ -114,6 +117,8 @@ public class AdminDashboardActivity extends AppCompatActivity {
                 drawerLayout.closeDrawer(navigationView);
                 startActivity(new Intent(this, AdminWalletActivity.class));
                 return false;
+            } else if (itemId == R.id.nav_exercises) {
+                showExercises();
             } else if (itemId == R.id.nav_inventory) {
                 showInventory();
             } else if (itemId == R.id.nav_sales) {
@@ -195,6 +200,10 @@ public class AdminDashboardActivity extends AppCompatActivity {
         showAdminFragment(INVENTORY_TAG, () -> StoreCatalogFragment.newInstance(true));
     }
 
+    private void showExercises() {
+        showAdminFragment(EXERCISE_TAG, () -> ExerciseCatalogFragment.newInstance(true));
+    }
+
     private void showSalesAndOrders() {
         showAdminFragment(SALES_TAG, StoreOrdersFragment::new);
     }
@@ -243,6 +252,9 @@ public class AdminDashboardActivity extends AppCompatActivity {
         } else if (fragment instanceof MembershipListFragment) {
             toolbar.setTitle("Membresías");
             navigationView.setCheckedItem(R.id.nav_memberships);
+        } else if (fragment instanceof ExerciseCatalogFragment) {
+            toolbar.setTitle("Gestión de Ejercicios");
+            navigationView.setCheckedItem(R.id.nav_exercises);
         } else if (fragment instanceof StoreCatalogFragment) {
             toolbar.setTitle("Gestión de Inventario");
             navigationView.setCheckedItem(R.id.nav_inventory);

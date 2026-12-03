@@ -30,7 +30,7 @@
             android:src="@android:drawable/ic_menu_search"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Buscar ejercicios"
-            app:tint="@color/gym_pink" />
+            app:tint="@color/text_primary" />
     </LinearLayout>
 
     <com.google.android.material.textfield.TextInputLayout
