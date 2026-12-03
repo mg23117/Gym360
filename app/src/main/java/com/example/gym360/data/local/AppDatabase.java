@@ -25,6 +25,11 @@ import com.example.gym360.data.local.entity.UserMembershipSummaryEntity;
 import com.example.gym360.data.local.entity.WalletSnapshotEntity;
 import com.example.gym360.data.local.dao.AttendanceDao;
 import com.example.gym360.data.local.entity.AttendanceEntity;
+import com.example.gym360.data.local.dao.AttendancePendingDao;
+import com.example.gym360.data.local.dao.AdminClientDao;
+
+import com.example.gym360.data.local.entity.AttendancePendingEntity;
+import com.example.gym360.data.local.entity.AdminClientEntity;
 
 @Database(entities = {
         MembershipEntity.class,
@@ -34,8 +39,10 @@ import com.example.gym360.data.local.entity.AttendanceEntity;
         MembershipPurchaseEntity.class,
         StoreProductEntity.class,
         StoreCartItemEntity.class,
-        AttendanceEntity.class
-}, version = 8, exportSchema = true)
+        AttendanceEntity.class,
+        AttendancePendingEntity.class,
+        AdminClientEntity.class
+}, version = 9, exportSchema = true)
 @TypeConverters({Converters.class})
 public abstract class AppDatabase extends RoomDatabase {
     private static volatile AppDatabase instance;
@@ -47,6 +54,8 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract UserMembershipSummaryDao userMembershipSummaryDao();
     public abstract MembershipPurchaseDao membershipPurchaseDao();
     public abstract AttendanceDao attendanceDao();
+    public abstract AttendancePendingDao attendancePendingDao(); // Acceso a las operaciones administrativas pendientes.
+    public abstract AdminClientDao adminClientDao(); // Acceso al directorio local de clientes.
 
     private static final Migration MIGRATION_1_2 = new Migration(1, 2) {
         @Override
@@ -140,6 +149,60 @@ public abstract class AppDatabase extends RoomDatabase {
     };
 
 
+    //  Migración de la versión 8 a la versión 9. Incorpora las tablas necesarias para el CRUD administrativo de asistencias con arquitectura Offline-First.
+    public static final Migration MIGRATION_8_9 = new Migration(8, 9) {
+                @Override
+                public void migrate(@NonNull SupportSQLiteDatabase db) {
+                    // OPERACIONES ADMINISTRATIVAS PENDIENTES
+                    db.execSQL(
+                            "CREATE TABLE IF NOT EXISTS " +
+                                    "`attendance_pending_operations` (" +
+                                    "`adminUid` TEXT NOT NULL, " +
+                                    "`attendanceId` TEXT NOT NULL, " +
+                                    "`userId` TEXT NOT NULL, " +
+                                    "`date` TEXT NOT NULL, " +
+                                    "`time` TEXT NOT NULL, " +
+                                    "`syncStatus` TEXT NOT NULL, " +
+                                    "`localRevision` INTEGER NOT NULL, " +
+                                    "`updatedAtMillis` INTEGER NOT NULL, " +
+                                    "PRIMARY KEY(`adminUid`, `attendanceId`))"
+                    );
+
+                    // Índice para consultar operaciones de un cliente.
+                    db.execSQL("CREATE INDEX IF NOT EXISTS " +
+                                    "`index_attendance_pending_operations_adminUid_userId` " +
+                                    "ON `attendance_pending_operations` " +
+                                    "(`adminUid`, `userId`)"
+                    );
+
+                    // Índice para calcular los totales de una fecha.
+                    db.execSQL("CREATE INDEX IF NOT EXISTS " +
+                                    "`index_attendance_pending_operations_adminUid_date` " +
+                                    "ON `attendance_pending_operations` " +
+                                    "(`adminUid`, `date`)"
+                    );
+
+                    // DIRECTORIO LOCAL DE CLIENTES
+                    db.execSQL(
+                            "CREATE TABLE IF NOT EXISTS " +
+                                    "`admin_attendance_clients` (" +
+                                    "`adminUid` TEXT NOT NULL, " +
+                                    "`uid` TEXT NOT NULL, " +
+                                    "`fullName` TEXT NOT NULL, " +
+                                    "PRIMARY KEY(`adminUid`, `uid`))"
+                    );
+
+                    // Índice para ordenar clientes por nombre.
+                    db.execSQL("CREATE INDEX IF NOT EXISTS " +
+                                    "`index_admin_attendance_clients_adminUid_fullName` " +
+                                    "ON `admin_attendance_clients` " +
+                                    "(`adminUid`, `fullName`)"
+                    );
+                }
+            };
+
+
+
     public static AppDatabase getInstance(Context context) {
         if (instance == null) {
             synchronized (AppDatabase.class) {
@@ -154,8 +217,9 @@ public abstract class AppDatabase extends RoomDatabase {
                                     MIGRATION_4_5,
                                     MIGRATION_5_6,
                                     MIGRATION_6_7,
-                                    MIGRATION_7_8)
-                            .build();
+                                    MIGRATION_7_8,
+                                    MIGRATION_8_9)
+                    .build();
                 }
             }
         }
