@@ -28,6 +28,8 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.time.LocalDate;
+import com.example.gym360.domain.model.AttendanceTime;
 
 /**
  * Repositorio administrativo de asistencias
@@ -299,19 +301,25 @@ public final class AdminAttendanceRepositoryImpl implements AdminAttendanceRepos
 
 
     // VALIDACIONES
-    // Reutiliza las validaciones de AttendanceMapper para mantener los mismos formatos en toda la app
+    // Valida los datos antes de almacenar una operación administrativa en Room.
+    // Impide registrar o editar asistencias con fechas futuras.
     private static void validateAttendance(String userId, String date, String time) {
 
-        if (!AttendanceMapper.validUserId(userId)) {
-            throw new IllegalArgumentException("UID del cliente inválido");
+        if (!AttendanceMapper.validUserId(userId)) {throw new IllegalArgumentException("UID del cliente inválido");
         }
 
         if (!AttendanceMapper.validDate(date)) {
             throw new IllegalArgumentException("Selecciona una fecha válida");
         }
 
-        if (!AttendanceMapper.validTime(time)) {
-            throw new IllegalArgumentException("Selecciona una hora válida");
+        // Impedir guardar asistencias en fechas que todavía no han ocurrido.
+        LocalDate selectedDate = LocalDate.parse(date);
+        LocalDate today = LocalDate.parse(AttendanceTime.today());
+
+        if (selectedDate.isAfter(today)) {throw new IllegalArgumentException("No puedes registrar asistencias en fechas futuras");
+        }
+
+        if (!AttendanceMapper.validTime(time)) {throw new IllegalArgumentException("Selecciona una hora válida");
         }
     }
 

@@ -30,7 +30,7 @@ import android.widget.TextView;
 import com.example.gym360.feature.attendances.admin.AdminAttendanceDashboardController;
 import com.example.gym360.data.sync.AdminAttendanceSyncScheduler;
 import com.google.firebase.auth.FirebaseUser;
-
+import com.example.gym360.feature.attendances.admin.AdminAttendanceFragment;
 
 import java.util.function.Supplier;
 
@@ -49,10 +49,9 @@ public class AdminDashboardActivity extends AppCompatActivity {
     private AdminAttendanceDashboardController attendanceDashboardController; // Controlador del contador de asistencias del día actual.
 
     private static final String MEMBERSHIP_TAG = "membership_list";
-
     private static final String INVENTORY_TAG = "store_inventory";
     private static final String SALES_TAG = "store_orders";
-
+    private static final String ATTENDANCE_TAG = "admin_attendance_list"; // Identificador del módulo administrativo de asistencias.
     private static final String EXERCISE_TAG = "exercise_catalog";
     private static final String ADMIN_BACKSTACK = "admin_module_navigation";
 
@@ -77,6 +76,7 @@ public class AdminDashboardActivity extends AppCompatActivity {
         setupFragmentNavigation();
         setupDrawerBackNavigation();
         setupAttendanceDashboard(); // Inicializar el contador dinámico de asistencias.
+        setupDashboardQuickActions();  // Acceso directo a Gestión de Asistencias desde el resumen.
         setupMetrics();
 
     }
@@ -108,6 +108,8 @@ public class AdminDashboardActivity extends AppCompatActivity {
                 showDashboard();
             } else if (itemId == R.id.nav_memberships) {
                 showMemberships();
+            } else if (itemId == R.id.nav_attendance) {
+                showAttendances();
             } else if (itemId == R.id.nav_logout) {
                 drawerLayout.closeDrawer(navigationView);
                 showLogoutConfirmation();
@@ -155,6 +157,12 @@ public class AdminDashboardActivity extends AppCompatActivity {
         attendanceDashboardController = new AdminAttendanceDashboardController(this, this, attendanceCounter, admin.getUid());
     }
 
+    // Configura los accesos directos de las tarjetas del panel administrativo.
+    private void setupDashboardQuickActions() {
+        // Abrir Gestión de Asistencias al tocar cualquier parte de la tarjeta Asistencias hoy.
+        findViewById(R.id.cardAdminTodayAttendances).setOnClickListener(v -> showAttendances());
+    }
+
     private void setupMetrics() {
         metricsController = new AdminDashboardMetricsController(this,
                 dashboardContent.getVisibility() == View.VISIBLE, this::showInventory, this::showSalesAndOrders);
@@ -194,6 +202,10 @@ public class AdminDashboardActivity extends AppCompatActivity {
 
     private void showMemberships() {
         showAdminFragment(MEMBERSHIP_TAG, MembershipListFragment::new);
+    }
+
+    private void showAttendances() {
+        showAdminFragment(ATTENDANCE_TAG, AdminAttendanceFragment::new);
     }
 
     private void showInventory() {
@@ -252,6 +264,9 @@ public class AdminDashboardActivity extends AppCompatActivity {
         } else if (fragment instanceof MembershipListFragment) {
             toolbar.setTitle("Membresías");
             navigationView.setCheckedItem(R.id.nav_memberships);
+        } else if (fragment instanceof AdminAttendanceFragment) {
+            toolbar.setTitle("Gestión de Asistencias");
+            navigationView.setCheckedItem(R.id.nav_attendance);
         } else if (fragment instanceof ExerciseCatalogFragment) {
             toolbar.setTitle("Gestión de Ejercicios");
             navigationView.setCheckedItem(R.id.nav_exercises);

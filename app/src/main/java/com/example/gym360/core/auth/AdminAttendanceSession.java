@@ -3,6 +3,8 @@ package com.example.gym360.core.auth;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 
 //Controla la autorización administrativa del módulo de asistencias durante la sesión actual de la aplicación.
 // Permite realizar operaciones locales sin conexión después de haber confirmado los permisos desde Firestore.
@@ -11,6 +13,7 @@ import com.google.firebase.auth.FirebaseUser;
 
 public final class AdminAttendanceSession {
     private static volatile String authorizedUid;
+    private static final MutableLiveData<String> authorizationChanges = new MutableLiveData<>();  // Notifica cambios de autorización a las pantallas administrativas.
     private AdminAttendanceSession() {
     }
 
@@ -20,6 +23,7 @@ public final class AdminAttendanceSession {
 
         if (current != null && uid != null && uid.equals(current.getUid())) {
             authorizedUid = uid;
+            authorizationChanges.postValue(uid);
         }
     }
 
@@ -36,8 +40,14 @@ public final class AdminAttendanceSession {
         }
     }
 
-    // Elimina la autorización al cerrar sesión.
+    // Revoca la autorización administrativa y notifica a las pantallas que estén observando la sesión.
     public static void clear() {
         authorizedUid = null;
+        authorizationChanges.postValue(null);
+    }
+
+    // Permite observar modificaciones de la autorización administrativa.
+    public static LiveData<String> observeAuthorization() {
+        return authorizationChanges;
     }
 }
