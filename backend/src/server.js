@@ -8,6 +8,7 @@ const { ApiError, createAccountService } = require("./accountService");
 const { createStoreService } = require("./storeService");
 const multer = require("multer");
 const cloudinary = require("cloudinary").v2;
+const { registerExerciseMedia } = require("./exerciseMedia");
 
 
 initializeApp({ credential: applicationDefault() });
@@ -101,6 +102,8 @@ app.post("/api/products/image", (req, res, next) => imageUpload(req, res, next),
   });
   res.status(201).json({imageUrl:result.secure_url});
 }));
+
+registerExerciseMedia(app, { db: getFirestore(), ApiError, multer, cloudinary });
 
 app.use((req, res) => res.status(404).json({ code: "NOT_FOUND", error: "Ruta no encontrada." }));
 
