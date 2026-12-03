@@ -10,12 +10,14 @@ import androidx.room.TypeConverters;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
+import com.example.gym360.data.local.dao.ExerciseDao;
 import com.example.gym360.data.local.dao.MembershipDao;
 import com.example.gym360.data.local.dao.MembershipPurchaseDao;
 import com.example.gym360.data.local.dao.StoreDao;
 import com.example.gym360.data.local.dao.UserDao;
 import com.example.gym360.data.local.dao.UserMembershipSummaryDao;
 import com.example.gym360.data.local.dao.WalletSnapshotDao;
+import com.example.gym360.data.local.entity.ExerciseEntity;
 import com.example.gym360.data.local.entity.MembershipEntity;
 import com.example.gym360.data.local.entity.MembershipPurchaseEntity;
 import com.example.gym360.data.local.entity.StoreCartItemEntity;
@@ -41,8 +43,9 @@ import com.example.gym360.data.local.entity.AdminClientEntity;
         StoreCartItemEntity.class,
         AttendanceEntity.class,
         AttendancePendingEntity.class,
-        AdminClientEntity.class
-}, version = 9, exportSchema = true)
+        AdminClientEntity.class,
+        ExerciseEntity.class
+}, version = 10, exportSchema = true)
 @TypeConverters({Converters.class})
 public abstract class AppDatabase extends RoomDatabase {
     private static volatile AppDatabase instance;
@@ -56,6 +59,7 @@ public abstract class AppDatabase extends RoomDatabase {
     public abstract AttendanceDao attendanceDao();
     public abstract AttendancePendingDao attendancePendingDao(); // Acceso a las operaciones administrativas pendientes.
     public abstract AdminClientDao adminClientDao(); // Acceso al directorio local de clientes.
+    public abstract ExerciseDao exerciseDao();
 
     private static final Migration MIGRATION_1_2 = new Migration(1, 2) {
         @Override
@@ -201,7 +205,17 @@ public abstract class AppDatabase extends RoomDatabase {
                 }
             };
 
-
+    public static final Migration MIGRATION_9_10 = new Migration(9, 10) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `exercises` (" +
+                    "`scope` TEXT NOT NULL, `id` TEXT NOT NULL, `payload` TEXT NOT NULL, " +
+                    "`syncState` TEXT NOT NULL, `revision` TEXT NOT NULL, " +
+                    "`notifyOnSync` INTEGER NOT NULL, `changedAtMillis` INTEGER NOT NULL, " +
+                    "`remoteAtMillis` INTEGER NOT NULL, `error` TEXT NOT NULL, " +
+                    "PRIMARY KEY(`scope`, `id`))");
+        }
+    };
 
     public static AppDatabase getInstance(Context context) {
         if (instance == null) {
@@ -218,7 +232,8 @@ public abstract class AppDatabase extends RoomDatabase {
                                     MIGRATION_5_6,
                                     MIGRATION_6_7,
                                     MIGRATION_7_8,
-                                    MIGRATION_8_9)
+                                    MIGRATION_8_9,
+                                    MIGRATION_9_10)
                     .build();
                 }
             }
