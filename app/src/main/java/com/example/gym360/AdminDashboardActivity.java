@@ -14,6 +14,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentContainerView;
 import androidx.fragment.app.FragmentManager;
 
+import com.example.gym360.feature.dashboard.AdminDashboardMetricsController;
 import com.example.gym360.feature.memberships.list.MembershipListFragment;
 import com.example.gym360.feature.store.StoreCatalogFragment;
 import com.example.gym360.feature.store.StoreOrdersFragment;
@@ -39,6 +40,8 @@ public class AdminDashboardActivity extends AppCompatActivity {
     private NestedScrollView dashboardContent;
 
     private FragmentContainerView fragmentContainer;
+
+    private AdminDashboardMetricsController metricsController;
 
     private AdminAttendanceDashboardController attendanceDashboardController; // Controlador del contador de asistencias del día actual.
 
@@ -69,6 +72,7 @@ public class AdminDashboardActivity extends AppCompatActivity {
         setupFragmentNavigation();
         setupDrawerBackNavigation();
         setupAttendanceDashboard(); // Inicializar el contador dinámico de asistencias.
+        setupMetrics();
 
     }
 
@@ -142,6 +146,11 @@ public class AdminDashboardActivity extends AppCompatActivity {
         }
 
         attendanceDashboardController = new AdminAttendanceDashboardController(this, this, attendanceCounter, admin.getUid());
+    }
+
+    private void setupMetrics() {
+        metricsController = new AdminDashboardMetricsController(this,
+                dashboardContent.getVisibility() == View.VISIBLE, this::showInventory, this::showSalesAndOrders);
     }
 
 
@@ -223,6 +232,8 @@ public class AdminDashboardActivity extends AppCompatActivity {
         boolean showingFragment = fragment != null;
         dashboardContent.setVisibility(showingFragment ? View.GONE : View.VISIBLE);
         fragmentContainer.setVisibility(showingFragment ? View.VISIBLE : View.GONE);
+
+        if (metricsController != null) metricsController.setVisible(!showingFragment);
 
         if (fragment == null) {
             toolbar.setTitle("Panel Administrativo");

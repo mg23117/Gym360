@@ -76,7 +76,10 @@ public final class StoreOrdersFragment extends Fragment {
         list.setAdapter(adapter);
         tabs = v.findViewById(R.id.groupOrderTabs);
         filtersPanel = v.findViewById(R.id.llOrderFilters);
-        filters = new StoreOrderFilters(this, v, repo, true, this::filter);
+        filters = new StoreOrderFilters(this, v, repo, true, () -> {
+            filter();
+            list.scrollToPosition(0);
+        });
         tabs.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
             if (isChecked) selectTab(checkedId == R.id.btnOrdersPending ? 0 : checkedId == R.id.btnOrdersCounter ? 1 : 2);
         });
@@ -120,6 +123,8 @@ public final class StoreOrdersFragment extends Fragment {
 
     private void selectTab(int selected) {
         tab = selected;
+        if (filters != null)
+            filters.setSection(tab);
         int checked = tab == 0 ? R.id.btnOrdersPending : tab == 1 ? R.id.btnOrdersCounter : R.id.btnOrdersHistory;
         if (tabs.getCheckedButtonId() != checked) tabs.check(checked);
         filtersPanel.setVisibility(tab == 1 ? View.GONE : View.VISIBLE);
@@ -141,9 +146,12 @@ public final class StoreOrdersFragment extends Fragment {
         for (StoreOrder o : orders) {
             if (tab == 0 && "APP".equals(o.source) && ("PENDING".equals(o.status) || "READY".equals(o.status)))
                 filtered.add(o);
-            if (tab == 2 && !("PENDING".equals(o.status) || "READY".equals(o.status)))
+            if (tab == 2
+                    && ("DELIVERED".equals(o.status) || "CANCELLED".equals(o.status) || "REFUNDED".equals(o.status)))
                 filtered.add(o);
         }
+        if (filters != null)
+            filters.apply(filtered);
         adapter.submit(filtered);
         empty.setVisibility(filtered.isEmpty() ? View.VISIBLE : View.GONE);
         empty.setText(tab == 1 ? "Usa el botón superior para registrar una venta presencial"
@@ -347,6 +355,7 @@ public final class StoreOrdersFragment extends Fragment {
                 names[i] = available.get(i).name + " · " + StoreRepository.money(available.get(i).priceCents)
                         + " · stock " + available.get(i).stock;
             if (available.isEmpty()) { toast("No hay productos con existencias disponibles"); return; }
+
             new MaterialAlertDialogBuilder(requireContext()).setTitle("Selecciona producto")
                     .setItems(names, (d, which) -> {
                         StoreProduct p = available.get(which);

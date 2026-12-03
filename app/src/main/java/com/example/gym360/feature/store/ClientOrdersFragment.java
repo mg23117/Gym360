@@ -70,7 +70,7 @@ public final class ClientOrdersFragment extends Fragment {
             adapter.submit(filtered);
             view.findViewById(R.id.tvOrdersEmpty).setVisibility(filtered.isEmpty() ? View.VISIBLE : View.GONE);
         };
-        filters[0] = new StoreOrderFilters(this, view, repo, false, render);
+        filters[0] = new StoreOrderFilters(this, view, repo, false, () -> { render.run(); recycler.scrollToPosition(0); });
         subscription = repo.listenOrders(false, new StoreRepository.OrdersCallback() {
             @Override
             public void onOrders(List<StoreOrder> rows, boolean offline) {

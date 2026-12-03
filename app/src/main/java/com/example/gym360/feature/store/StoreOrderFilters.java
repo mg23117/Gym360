@@ -12,6 +12,7 @@ import com.example.gym360.R;
 import com.example.gym360.data.repository.StoreRepository;
 import com.example.gym360.domain.model.StoreOrder;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -27,13 +28,16 @@ import java.util.function.Consumer;
  * Son los filtros sobre el snapshot autorizado del repositorio, sin consultar de nuevo el historial
  */
 final class StoreOrderFilters {
-    private static final ZoneId ZONE = ZoneId.of("America/El_Salvador");
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd/MM/yyyy", new Locale("es", "SV"));
     private static final String[] SORT = { "Fecha: recientes primero", "Fecha: antiguos primero",
             "Importe: menor a mayor", "Importe: mayor a menor" };
+    private static final String[] ALL_CODES = { "", "PENDING", "READY", "DELIVERED", "CANCELLED", "REFUNDED" };
+    private static final String[] PENDING_CODES = { "", "PENDING", "READY" };
+    private static final String[] HISTORY_CODES = { "", "DELIVERED", "CANCELLED", "REFUNDED" };
     private LocalDate from, to;
-    private int sort;
+    private int sort, section;
     private String customer = "", customerUid = "";
+    private String pendingStatus = "", historyStatus = "", clientStatus = "";
     private final Fragment owner;
     private final StoreRepository repo;
     private final boolean admin;
@@ -47,36 +51,62 @@ final class StoreOrderFilters {
         this.changed = changed;
         summary = root.findViewById(R.id.tvOrderFilterSummary);
         root.findViewById(R.id.btnOrderFilters).setOnClickListener(v -> open());
-        updateSummary();
+        updateSummary(-1, -1);
+    }
+
+    void setSection(int section) {
+        this.section = section;
+    }
+
+    private String status() {
+        return !admin ? clientStatus : section == 2 ? historyStatus : pendingStatus;
+    }
+
+    private void setStatus(String value) {
+        if (!admin)
+            clientStatus = value;
+        else if (section == 2)
+            historyStatus = value;
+        else
+            pendingStatus = value;
+    }
+
+    private String[] statuses() {
+        return !admin ? ALL_CODES : section == 2 ? HISTORY_CODES : PENDING_CODES;
+    }
+
+    private static String label(String code) {
+        switch (code) {
+            case "PENDING":
+                return "Pendientes de preparación";
+            case "READY":
+                return "Listos para retirar";
+            case "DELIVERED":
+                return "Entregados";
+            case "CANCELLED":
+                return "Cancelados";
+            case "REFUNDED":
+                return "Reembolsados";
+            default:
+                return "Todos los estados";
+        }
     }
 
     void apply(List<StoreOrder> rows) {
-        rows.removeIf(o -> {
-            if (!customerUid.isEmpty() && !customerUid.equals(o.userUid))
-                return true;
-            if (from == null && to == null)
-                return false;
-            if (o.createdAtMillis <= 0)
-                return true;
-            LocalDate date = Instant.ofEpochMilli(o.createdAtMillis).atZone(ZONE).toLocalDate();
-            return (from != null && date.isBefore(from)) || (to != null && date.isAfter(to));
-        });
-        Comparator<StoreOrder> recent = Comparator.comparingLong((StoreOrder o) -> o.createdAtMillis).reversed();
-        Comparator<StoreOrder> comparator = sort == 1 ? Comparator.comparingLong(o -> o.createdAtMillis)
-                : sort == 2 ? Comparator.comparingLong((StoreOrder o) -> o.totalCents).thenComparing(recent)
-                : sort == 3
-                ? Comparator.comparingLong((StoreOrder o) -> o.totalCents).reversed()
-                .thenComparing(recent)
-                : recent;
-        rows.sort(comparator.thenComparing(o -> o.id));
+        int before = rows.size();
+        StoreOrderFilterLogic.apply(rows, from, to, sort, customerUid, status());
+        updateSummary(rows.size(), before);
     }
 
-    private void updateSummary() {
+    private void updateSummary(int count, int before) {
         String text = SORT[sort];
         if (from != null || to != null)
-            text += " · " + display(from) + " – " + display(to);
+            text += "\nFecha: " + display(from) + " – " + display(to);
+        text += "\nEstado: " + label(status());
         if (!customer.isEmpty())
             text += "\nCliente: " + customer;
+        if (count >= 0)
+            text += "\n" + count + " de " + before + " operaciones";
         summary.setText(text);
     }
 
@@ -85,10 +115,19 @@ final class StoreOrderFilters {
     }
 
     private void pick(LocalDate current, Consumer<LocalDate> result) {
-        LocalDate day = current == null ? LocalDate.now(ZONE) : current;
+        LocalDate day = current == null ? LocalDate.now(StoreOrderFilterLogic.ZONE) : current;
         new DatePickerDialog(owner.requireContext(),
                 (view, year, month, date) -> result.accept(LocalDate.of(year, month + 1, date)),
                 day.getYear(), day.getMonthValue() - 1, day.getDayOfMonth()).show();
+    }
+
+    private void choose(String title, String[] labels, int index, java.util.function.IntConsumer selected) {
+        new MaterialAlertDialogBuilder(owner.requireContext()).setTitle(title)
+                .setSingleChoiceItems(labels, index, (dialog, which) -> {
+                    selected.accept(which);
+                    dialog.dismiss();
+                })
+                .setNegativeButton("Cancelar", null).show();
     }
 
     private void open() {
@@ -97,14 +136,24 @@ final class StoreOrderFilters {
                 false);
         modal.add(form);
         MaterialButton start = form.findViewById(R.id.btnOrderDateFrom), end = form.findViewById(R.id.btnOrderDateTo);
-        MaterialAutoCompleteTextView order = form.findViewById(R.id.spOrderFilterSort);
+        MaterialButton order = form.findViewById(R.id.btnOrderFilterSort),
+                state = form.findViewById(R.id.btnOrderFilterStatus);
         EditText client = form.findViewById(R.id.etOrderFilterCustomer);
         form.findViewById(R.id.tilOrderFilterCustomer).setVisibility(admin ? View.VISIBLE : View.GONE);
         final LocalDate[] dates = { from, to };
         final int[] selectedSort = { sort };
+        final String[] codes = statuses(), labels = new String[codes.length];
+        final int[] selectedState = { 0 };
+        for (int i = 0; i < codes.length; i++) {
+            labels[i] = label(codes[i]);
+            if (codes[i].equals(status()))
+                selectedState[0] = i;
+        }
         Runnable render = () -> {
             start.setText("Desde: " + display(dates[0]));
             end.setText("Hasta: " + display(dates[1]));
+            order.setText(SORT[selectedSort[0]]);
+            state.setText(labels[selectedState[0]]);
         };
         start.setOnClickListener(v -> pick(dates[0], d -> {
             dates[0] = d;
@@ -114,24 +163,30 @@ final class StoreOrderFilters {
             dates[1] = d;
             render.run();
         }));
+        order.setOnClickListener(v -> choose("Ordenar por", SORT, selectedSort[0], i -> {
+            selectedSort[0] = i;
+            render.run();
+        }));
+        state.setOnClickListener(v -> choose("Estado del pedido", labels, selectedState[0], i -> {
+            selectedState[0] = i;
+            render.run();
+        }));
         form.findViewById(R.id.btnOrderDateClear).setOnClickListener(v -> {
             dates[0] = null;
             dates[1] = null;
             render.run();
         });
-        order.setAdapter(new ArrayAdapter<>(owner.requireContext(), android.R.layout.simple_dropdown_item_1line, SORT));
-        order.setText(SORT[sort], false);
-        order.setOnItemClickListener((p, v, position, id) -> selectedSort[0] = position);
         client.setText(customer);
         form.findViewById(R.id.btnOrderFilterReset).setOnClickListener(v -> {
             dates[0] = null;
             dates[1] = null;
             selectedSort[0] = 0;
+            selectedState[0] = 0;
             client.setText("");
-            order.setText(SORT[0], false);
             render.run();
         });
         render.run();
+        final int openedSection = section;
         modal.positive.setOnClickListener(v -> {
             if (dates[0] != null && dates[1] != null && dates[0].isAfter(dates[1])) {
                 Toast.makeText(owner.requireContext(), "La fecha inicial debe ser anterior o igual a la final",
@@ -139,20 +194,29 @@ final class StoreOrderFilters {
                 return;
             }
             String query = admin ? client.getText().toString().trim() : "";
+            // Capturar el formulario exactamente como se confirmó, incluso si la búsqueda
+            // es asíncrona.
+            final LocalDate chosenFrom = dates[0], chosenTo = dates[1];
+            final int chosenSort = selectedSort[0];
+            final String chosenStatus = codes[selectedState[0]];
             Consumer<String> finish = resolved -> {
-                if (!modal.dialog.isShowing() || owner.getView() == null)
+                if (!modal.dialog.isShowing() || owner.getView() == null || section != openedSection)
                     return;
-                from = dates[0];
-                to = dates[1];
-                sort = selectedSort[0];
+                from = chosenFrom;
+                to = chosenTo;
+                sort = chosenSort;
                 customer = query;
                 customerUid = resolved;
-                updateSummary();
-                modal.dialog.dismiss();
+                setStatus(chosenStatus);
                 changed.run();
+                modal.dialog.dismiss();
             };
             if (!query.contains("@")) {
                 finish.accept(query);
+                return;
+            }
+            if (query.equals(customer) && !customerUid.isEmpty()) {
+                finish.accept(customerUid);
                 return;
             }
             modal.positive.setEnabled(false);
