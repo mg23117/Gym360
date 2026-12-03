@@ -1,0 +1,14 @@
+"use strict";
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { detectMedia, registerExerciseMedia, IMAGE_MAX, VIDEO_MAX } = require('../src/exerciseMedia');
+const jpeg = Buffer.from([255, 216, 255, 0]);
+const png = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+const webp = Buffer.from('RIFF0000WEBP');
+const mp4 = Buffer.from([0, 0, 0, 20, ...Buffer.from('ftypisom')]);
+test('JPEG, PNG y WebP aceptados por firma y MIME', () => { assert.equal(detectMedia(jpeg, 'image/jpeg'), 'image'); assert.equal(detectMedia(png, 'image/png'), 'image'); assert.equal(detectMedia(webp, 'image/webp'), 'image'); });
+test('MP4 aceptado por firma y MIME', () => assert.equal(detectMedia(mp4, 'video/mp4'), 'video'));
+test('rechaza formatos falsos y MIME incorrecto', () => { assert.equal(detectMedia(jpeg, 'image/png'), null); assert.equal(detectMedia(mp4, 'image/jpeg'), null); assert.equal(detectMedia(Buffer.from('text'), 'video/mp4'), null); assert.equal(detectMedia(jpeg, 'application/octet-stream'), null); });
+test('rechaza archivos sobredimensionados', () => { let image = Buffer.alloc(IMAGE_MAX + 1); jpeg.copy(image); assert.equal(detectMedia(image, 'image/jpeg'), null); let video = Buffer.alloc(VIDEO_MAX + 1); mp4.copy(video); assert.equal(detectMedia(video, 'video/mp4'), null); });
+test('rechaza WebP truncado y archivos vacíos', () => { assert.equal(detectMedia(Buffer.from('RIFF'), 'image/webp'), null); assert.equal(detectMedia(Buffer.alloc(0), 'image/jpeg'), null); });
+test('la autorización es anterior al middleware multipart', async () => { let handlers, route; const multipart = () => { }; const multer = () => ({ single(name) { assert.equal(name, 'media'); return multipart; } }); multer.memoryStorage = () => ({}); class ApiError extends Error { constructor(status, code, message) { super(message); this.status = status; this.code = code; } } registerExerciseMedia({ post(path, ...h) { route = path; handlers = h; } }, { db: { doc() { return { get: async () => ({ exists: false }) }; } }, ApiError, multer, cloudinary: {} }); assert.equal(route, '/api/exercises/media'); assert.equal(handlers[1], multipart); let next; await handlers[0]({ authUid: 'customer123' }, {}, e => { next = e; }); assert.equal(next.status, 403); });
