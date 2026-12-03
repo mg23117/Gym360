@@ -5,7 +5,8 @@
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
-    <TextView android:layout_width="match_parent"
+    <TextView
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Fecha de creación"
         android:textColor="@color/text_primary"
@@ -36,22 +37,36 @@
         android:minHeight="44dp"
         android:text="Quitar fechas" />
 
-    <com.google.android.material.textfield.TextInputLayout
-        style="@style/GymTextInputLayout"
+    <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:hint="Ordenar por"
-        app:endIconMode="dropdown_menu">
+        android:text="Ordenar por"
+        android:textColor="@color/text_primary"
+        android:textStyle="bold" />
 
-        <com.google.android.material.textfield.MaterialAutoCompleteTextView
-            android:id="@+id/spOrderFilterSort"
-            style="@style/GymTextInputEditText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:inputType="none" />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnOrderFilterSort"
+        style="@style/GymButton.Secondary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp" />
 
-    </com.google.android.material.textfield.TextInputLayout>
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Estado del pedido"
+        android:textColor="@color/text_primary"
+        android:textStyle="bold" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnOrderFilterStatus"
+        style="@style/GymButton.Secondary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp" />
+
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilOrderFilterCustomer"
         style="@style/GymTextInputLayout"
