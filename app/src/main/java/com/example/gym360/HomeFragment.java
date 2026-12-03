@@ -129,7 +129,6 @@ public class HomeFragment extends Fragment implements OnMapReadyCallback {
             if (intent.resolveActivity(requireActivity().getPackageManager()) != null) startActivity(intent);
             else Toast.makeText(requireContext(), "Google Maps no está instalado", Toast.LENGTH_SHORT).show();
         });
-        ((TextView) view.findViewById(R.id.tvHomeAttendance)).setText("Aún no hay asistencias disponibles en este módulo");
     }
 
     @Override

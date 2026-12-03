@@ -165,20 +165,12 @@ public interface AttendanceDao {
             "AND syncStatus = 'SYNCED'")
     int removeSyncedIfAbsent(String id, String userId);
 
-    /**
-     * Combina una descarga completa de Firestore con Room.
-     *
-     * Protege los registros pendientes y conserva las revisiones locales.
-     * Solo modifica asistencias pertenecientes al cliente indicado.
-     *
-     * Debe recibir una descarga completa y confirmada por el servidor,
-     * nunca una consulta parcial por mes ni datos de caché.
-     */
+    // Combina una descarga completa de Firestore con Room.
+    // Protege los registros pendientes y conserva las revisiones locales.
+    // Solo modifica asistencias pertenecientes al cliente indicado.
+    // Debe recibir una descarga completa y confirmada por el servidor, nunca una consulta parcial por mes ni datos de caché.
     @Transaction
-    default void mergeServerSnapshot(
-            String userId,
-            List<AttendanceEntity> remote
-    ) {
+    default void mergeServerSnapshot(String userId, List<AttendanceEntity> remote) {
         if (userId == null || userId.trim().isEmpty() || remote == null) {
             throw new IllegalArgumentException("Descarga inválida");
         }
@@ -236,6 +228,56 @@ public interface AttendanceDao {
             if (!serverIds.contains(localId)) {
                 removeSyncedIfAbsent(localId, userId);
             }
+        }
+    }
+
+
+// ==========================================
+// CONSULTAS ADMINISTRATIVAS
+// ==========================================
+
+    //Observa la cantidad total de asistencias registradas durante una fecha determinada, considerando todos los clientes.
+    // Las asistencias pendientes de eliminación no se contabilizan. Las múltiples entradas de un mismo cliente se cuentan por separado.
+    @Query("SELECT COUNT(*) FROM attendances " + "WHERE date = :date " + "AND syncStatus != 'PENDING_DELETE'")
+    LiveData<Integer> observeDailyAttendanceCount(String date);
+
+    // Obtiene todos los registros visibles de un cliente.
+    // Se utilizará en el modal administrativo de asistencias.
+    @Query("SELECT * FROM attendances " + "WHERE userId = :userId " + "AND syncStatus != 'PENDING_DELETE' " + "ORDER BY date DESC, time DESC, id DESC")
+    List<AttendanceEntity> getVisibleAttendancesByUser(String userId);
+
+    // Obtiene los UID que tienen asistencias sincronizadas en la base de datos local.
+    // Permite detectar clientes cuyos registros fueron eliminados completamente desde el servidor.
+    @Query("SELECT DISTINCT userId FROM attendances " + "WHERE syncStatus = 'SYNCED'")
+    List<String> getSyncedUserIds();
+
+    //Combina una descarga administrativa completa con Room.
+    // A diferencia de la sincronización del cliente, esta operación incluye las asistencias de todos los usuarios.
+    // Conserva los registros pendientes y propaga las eliminaciones remotas únicamente sobre registros sincronizados.
+    // Solo debe ejecutarse después de obtener una descarga completa, autorizada y confirmada por Firestore.
+    @Transaction
+    default void mergeAdminServerSnapshot(List<AttendanceEntity> remote) {
+
+        if (remote == null) {
+            throw new IllegalArgumentException("Descarga administrativa inválida");
+        }
+
+        // Agrupar las asistencias descargadas por UID del cliente.
+        java.util.Map<String, List<AttendanceEntity>> grouped = new java.util.HashMap<>();
+
+        // Incluir también los clientes que existen localmente.
+        // Si ya no tienen registros remotos, recibirán una lista vacía.
+        for (String userId : getSyncedUserIds()) {
+            grouped.put(userId, new java.util.ArrayList<>());
+        }
+
+        for (AttendanceEntity attendance : remote) {
+            grouped.computeIfAbsent(attendance.getUserId(), key -> new java.util.ArrayList<>()).add(attendance);
+        }
+
+        // Reutilizar la transacción de sincronización que ya implementamos para cada cliente.
+        for (java.util.Map.Entry<String, List<AttendanceEntity>> entry : grouped.entrySet()) {
+            mergeServerSnapshot(entry.getKey(), entry.getValue());
         }
     }
 }

@@ -23,6 +23,11 @@ import android.util.Log;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.auth.FirebaseAuth;
 
+import android.widget.TextView;
+import com.example.gym360.feature.attendances.admin.AdminAttendanceDashboardController;
+import com.example.gym360.data.sync.AdminAttendanceSyncScheduler;
+import com.google.firebase.auth.FirebaseUser;
+
 import java.util.function.Supplier;
 
 public class AdminDashboardActivity extends AppCompatActivity {
@@ -35,9 +40,9 @@ public class AdminDashboardActivity extends AppCompatActivity {
 
     private FragmentContainerView fragmentContainer;
 
-    private static final String MEMBERSHIP_TAG = "membership_list";
+    private AdminAttendanceDashboardController attendanceDashboardController; // Controlador del contador de asistencias del día actual.
 
-    /*private static final String MEMBERSHIP_BACKSTACK = "membership_navigation";*/
+    private static final String MEMBERSHIP_TAG = "membership_list";
 
     private static final String INVENTORY_TAG = "store_inventory";
     private static final String SALES_TAG = "store_orders";
@@ -63,6 +68,7 @@ public class AdminDashboardActivity extends AppCompatActivity {
         setupNavigation();
         setupFragmentNavigation();
         setupDrawerBackNavigation();
+        setupAttendanceDashboard(); // Inicializar el contador dinámico de asistencias.
 
     }
 
@@ -123,6 +129,21 @@ public class AdminDashboardActivity extends AppCompatActivity {
         // Recuperar el estado al recrear la Activity.
         updateContentVisibility();
     }
+
+    // Configura el contador de asistencias del panel administrativo, que obtiene los datos desde Room y mantiene actualizada la información mediante WorkManager.
+    private void setupAttendanceDashboard() {
+        FirebaseUser admin = FirebaseAuth.getInstance().getCurrentUser();
+
+        TextView attendanceCounter = findViewById(R.id.tvAdminTodayAttendances);
+
+        if (admin == null) {
+            attendanceCounter.setText("—");
+            return;
+        }
+
+        attendanceDashboardController = new AdminAttendanceDashboardController(this, this, attendanceCounter, admin.getUid());
+    }
+
 
     private void setupDrawerBackNavigation() {
         // Si el drawer está visible, Atrás lo cierra antes de abandonar el módulo.
@@ -228,7 +249,36 @@ public class AdminDashboardActivity extends AppCompatActivity {
     }
 
 
+    // Activa la sincronización del contador mientras la Activity administrativa permanece visible.
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if (attendanceDashboardController != null) {
+            attendanceDashboardController.start();
+        }
+    }
+
+    // Detiene los listeners al abandonar la Activity.
+    @Override
+    protected void onStop() {
+        if (attendanceDashboardController != null) {
+            attendanceDashboardController.stop();
+        }
+        super.onStop();
+    }
+
+
     private void logout() {
+        if (attendanceDashboardController != null) { // Detener la observación de información administrativa.
+            attendanceDashboardController.stop();
+        }
+
+        FirebaseUser admin = FirebaseAuth.getInstance().getCurrentUser(); // Cancelar trabajos asociados al administrador actual.
+
+        if (admin != null) {
+            AdminAttendanceSyncScheduler.cancel(this, admin.getUid());
+        }
+
         // Finalizar la sesión de Firebase Authentication.
         FirebaseAuth.getInstance().signOut();
         // Regresar a LoginActivity.

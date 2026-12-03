@@ -76,7 +76,8 @@
                                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/main_font" android:text="Asistencias hoy" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" android:maxLines="3"/>
                                 <Space android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1"/>
                                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="50" android:fontFamily="@font/main_font" android:textSize="23sp" android:textStyle="bold" android:textColor="@color/text_primary"/>
+                                    <!-- Contador dinámico de asistencias del día actual. Su valor se actualizará mediante LiveData desde Room. -->
+                                    <TextView android:id="@+id/tvAdminTodayAttendances" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—" android:fontFamily="@font/main_font" android:textSize="23sp" android:textStyle="bold" android:textColor="@color/text_primary" tools:text="50" />
                                     <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
                                     <ImageView android:layout_width="30dp" android:layout_height="30dp" android:contentDescription="Asistencias hoy" android:src="@android:drawable/ic_menu_myplaces" app:tint="@color/gym_plum"/>
                                 </LinearLayout>
