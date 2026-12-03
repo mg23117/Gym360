@@ -15,7 +15,6 @@ import androidx.work.WorkManager;
 import android.content.Context;
 
 import com.example.gym360.data.local.AppDatabase;
-import com.example.gym360.data.local.dao.AttendanceDao;
 import com.example.gym360.data.sync.AdminAttendanceSyncScheduler;
 import com.example.gym360.domain.model.AttendanceTime;
 
@@ -26,6 +25,9 @@ import com.google.firebase.firestore.ListenerRegistration;
 import com.google.firebase.firestore.MetadataChanges;
 
 import java.util.List;
+import com.example.gym360.core.auth.AdminAttendanceSession;
+import com.example.gym360.data.local.dao.AttendancePendingDao;
+import com.google.firebase.firestore.FirebaseFirestoreException;
 
 /**
  * Controlador encargado de actualizar el contador
@@ -45,18 +47,15 @@ public final class AdminAttendanceDashboardController {
     private final Context context;
     private final LifecycleOwner lifecycleOwner;
     private final TextView counter;
-    private final AttendanceDao dao;
+    // DAO que combina las asistencias confirmadas con las operaciones administrativas pendientes.
+    private final AttendancePendingDao pendingDao;
     private final String adminUid;
-
-    private final Handler main =
-            new Handler(Looper.getMainLooper());
-
+    private final Handler main = new Handler(Looper.getMainLooper());
     private ListenerRegistration registration;
-
+    // Listener para detectar clientes nuevos o cambios de nombre.
+    private ListenerRegistration clientsRegistration;
     private LiveData<Integer> dailyCount;
-
     private LiveData<List<WorkInfo>> workInfo;
-
     private boolean active;
 
     // Solo mostrar el conteo administrativo después
@@ -73,25 +72,18 @@ public final class AdminAttendanceDashboardController {
     private int generation;
 
     private final Observer<Integer> countObserver = count -> {
-
         cachedCount = count == null ? 0 : count;
-
         renderCount();
     };
 
     private final Observer<List<WorkInfo>> workObserver = items -> {
-
         if (items == null || !isSameUser()) return;
-
         for (WorkInfo item : items) {
-
             if (item.getState() == WorkInfo.State.SUCCEEDED) {
-
                 hasSnapshot = true;
                 break;
             }
         }
-
         renderCount();
     };
 
@@ -107,9 +99,7 @@ public final class AdminAttendanceDashboardController {
         }
 
         observeToday();
-
         scheduleMidnightRefresh();
-
         AdminAttendanceSyncScheduler.enqueue(context, adminUid);
     }
 
@@ -119,59 +109,138 @@ public final class AdminAttendanceDashboardController {
         this.counter = counter;
         this.adminUid = adminUid;
 
-        dao = AppDatabase.getInstance(context).attendanceDao();
+        pendingDao = AppDatabase.getInstance(context).attendancePendingDao();
     }
 
-    // Activa la observación del contador y los cambios remotos.
+
+    /**
+     * Activa la observación del contador y los cambios remotos.
+     *
+     * Configura dos listeners independientes:
+     *
+     * 1. attendances: detecta cambios en las asistencias.
+     * 2. users: detecta clientes nuevos o cambios de nombre.
+     *
+     * Los listeners únicamente solicitan sincronizaciones.
+     * La información mostrada en pantalla proviene de Room.
+     */
     public void start() {
 
+        // Evitar iniciar el controlador más de una vez o utilizar una sesión que ya no corresponde.
         if (active || !isSameUser()) return;
+
         active = true;
+
         final int currentGeneration = ++generation;
+
         observeToday();
+
         scheduleMidnightRefresh();
 
-        // Observar el resultado de las tareas de WorkManager.
+
+        // OBSERVAR WORKMANAGER
+        // Permite conocer cuándo se ha completado una sincronización administrativa.
         workInfo = WorkManager.getInstance(context).getWorkInfosForUniqueWorkLiveData(AdminAttendanceSyncScheduler.workName(adminUid));
 
         workInfo.observe(lifecycleOwner, workObserver);
 
-        // Una consulta global solo está permitida al administrador.
-        // No utilizar el contenido del listener para mostrar el contador:
-        // los datos de la interfaz deben provenir de Room.
+        // LISTENER DE ASISTENCIAS
+        // Detecta registros, ediciones y eliminaciones
+        // realizadas en la colección attendances.
         registration = FirebaseFirestore.getInstance()
                 .collection("attendances")
                 .addSnapshotListener(
                         MetadataChanges.INCLUDE,
                         (snapshot, error) -> {
 
+                            // Ignorar respuestas de una sesión anterior
+                            // o de un controlador que ya fue detenido.
                             if (!active || generation != currentGeneration || !isSameUser()) {
                                 return;
                             }
 
                             if (error != null) {
                                 Log.e(TAG, "Error del listener administrativo", error);
-                                authorized = false;
+
+                                // Revocar la autorización únicamente cuando existe un problema de permisos.
+                                if (error.getCode() == FirebaseFirestoreException.Code.PERMISSION_DENIED || error.getCode() == FirebaseFirestoreException.Code.UNAUTHENTICATED) {
+
+                                    authorized = false;
+                                    AdminAttendanceSession.clear();
+                                }
+
                                 renderCount();
                                 return;
                             }
 
                             if (snapshot == null) return;
-
-                            // Cuando Firestore responde desde caché, mantener la última información disponible.
+                            // No utilizar información de caché o escrituras pendientes como datos confirmados.
                             if (snapshot.getMetadata().isFromCache() || snapshot.getMetadata().hasPendingWrites()) {
                                 return;
                             }
-
-                            authorized = true; // El servidor permitió la consulta global.
+                            // Firestore permitió la consulta administrativa.
+                            authorized = true;
+                            AdminAttendanceSession.authorize(adminUid);
                             renderCount();
 
-                            AdminAttendanceSyncScheduler.enqueue(context, adminUid); // Descargar y actualizar Room mediante WorkManager.
+                            // Descargar los cambios y actualizar Room.
+                            AdminAttendanceSyncScheduler.enqueue(context, adminUid);
                         }
                 );
 
-        // Solicitar una actualización incluso si no hay conexión.
-        AdminAttendanceSyncScheduler.enqueue(context, adminUid);
+        // LISTENER DEL DIRECTORIO DE CLIENTES
+        // Este listener es independiente del de asistencias.
+        // Detecta clientes nuevos y modificaciones de nombres.
+        clientsRegistration = FirebaseFirestore.getInstance()
+                .collection("users")
+                .addSnapshotListener(
+                        MetadataChanges.INCLUDE,
+                        (clientsSnapshot, clientsError) -> {
+                            // Ignorar respuestas de sesiones anteriores.
+                            if (!active || generation != currentGeneration || !isSameUser()) {
+                                return;
+                            }
+
+                            if (clientsError != null) {
+                                Log.e(TAG, "Error actualizando directorio de clientes", clientsError
+                                );
+
+                                // Revocar los permisos locales si el servidor
+                                // rechaza la consulta administrativa.
+                                if (clientsError.getCode() == FirebaseFirestoreException.Code.PERMISSION_DENIED || clientsError.getCode() == FirebaseFirestoreException.Code.UNAUTHENTICATED) {
+                                    authorized = false;
+                                    AdminAttendanceSession.clear();
+                                    renderCount();
+                                }
+                                return;
+                            }
+
+                            // Ignorar datos que todavía no están
+                            // confirmados por el servidor.
+                            if (clientsSnapshot == null
+                                    || clientsSnapshot.getMetadata().isFromCache()
+                                    || clientsSnapshot.getMetadata().hasPendingWrites()) {
+
+                                return;
+                            }
+
+                            // Solicitar la descarga del directorio
+                            // mediante el Worker administrativo.
+                            AdminAttendanceSyncScheduler.enqueue(
+                                    context,
+                                    adminUid
+                            );
+                        }
+                );
+
+
+        // SINCRONIZACIÓN INICIAL
+        // Solicitar una actualización al abrir la Activity.
+        // Si no hay conexión, WorkManager esperará hasta recuperarla.
+        AdminAttendanceSyncScheduler.enqueue(
+                context,
+                adminUid
+        );
     }
 
     // Cambia la consulta de Room al día actual.
@@ -184,15 +253,15 @@ public final class AdminAttendanceDashboardController {
         observedDate = AttendanceTime.today();
         cachedCount = 0;
         counter.setText("—");
-        dailyCount = dao.observeDailyAttendanceCount(observedDate);
+        // Contar registros confirmados y operaciones offline del administrador autenticado.
+        dailyCount = pendingDao.observeAdminDailyCount(adminUid, observedDate);
 
         dailyCount.observe(lifecycleOwner, countObserver);
     }
 
-    // Actualiza el TextView utilizando exclusivamente el valor obtenido desde Room.
+    // Actualiza el contador utilizando el resultado combinado de las tablas de Room.
     private void renderCount() {
-
-        if (!active || !isSameUser() || !authorized || !hasSnapshot) {
+        if (!active || !isSameUser() || !authorized || !hasSnapshot || !AdminAttendanceSession.isAuthorized(adminUid)) {
             counter.setText("—");
             return;
         }
@@ -227,6 +296,12 @@ public final class AdminAttendanceDashboardController {
         if (workInfo != null) {
             workInfo.removeObserver(workObserver);
             workInfo = null;
+        }
+
+        // Detener el listener del directorio administrativo.
+        if (clientsRegistration != null) {
+            clientsRegistration.remove();
+            clientsRegistration = null;
         }
     }
 

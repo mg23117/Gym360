@@ -18,6 +18,7 @@ import com.google.firebase.auth.FirebaseUser;
 import com.example.gym360.core.auth.AdminRoleChecker;
 import com.example.gym360.data.sync.MembershipSyncScheduler;
 import com.example.gym360.core.security.PasswordEncryptionManager;
+import com.example.gym360.core.auth.AdminAttendanceSession;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -62,6 +63,7 @@ public class LoginActivity extends AppCompatActivity {
             String password = etPassword.getText().toString();
 
             btnLogin.setEnabled(false);
+            AdminAttendanceSession.clear(); // Eliminar cualquier autorización administrativa anterior.
             firebaseAuth.signInWithEmailAndPassword(email, password).addOnCompleteListener(this, task -> {
                         if (!task.isSuccessful()) {
                             btnLogin.setEnabled(true);
@@ -90,15 +92,17 @@ public class LoginActivity extends AppCompatActivity {
                                     public void onSuccess(boolean isAdmin) {
                                         btnLogin.setEnabled(true);
                                         Intent intent;
-
                                         if (isAdmin) {
-                                            // Reanudar sincronizaciones pendientes.
-                                            MembershipSyncScheduler.enqueue(
-                                                    getApplicationContext()
-                                            );
-                                            intent = new Intent(LoginActivity.this, AdminDashboardActivity.class);
+                                            // Los permisos administrativos ya fueron verificados
+                                            // directamente desde Firestore.
+                                            AdminAttendanceSession.authorize(user.getUid());
 
+                                            // Reanudar sincronizaciones pendientes de membresías.
+                                            MembershipSyncScheduler.enqueue(getApplicationContext());
+
+                                            intent = new Intent(LoginActivity.this, AdminDashboardActivity.class);
                                         } else {
+                                            AdminAttendanceSession.clear();
                                             intent = new Intent(LoginActivity.this, HomeActivity.class);
                                         }
                                         startActivity(intent);

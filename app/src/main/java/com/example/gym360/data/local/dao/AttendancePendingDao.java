@@ -6,6 +6,7 @@ import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
+import com.example.gym360.data.local.entity.AttendanceEntity;
 
 import com.example.gym360.data.local.entity.AttendancePendingEntity;
 
@@ -53,4 +54,45 @@ public interface AttendancePendingDao {
     // Si el administrador volvió a modificar la asistencia durante el envío, la operación más reciente se conserva.
     @Query("DELETE FROM attendance_pending_operations " + "WHERE adminUid = :adminUid " + "AND attendanceId = :attendanceId " + "AND localRevision = :revision")
     int removeConfirmedOperation(String adminUid, String attendanceId, long revision);
+
+
+    // Obtiene el historial administrativo de un cliente.
+    // Los registros pendientes de edición reemplazan visualmente la versión confirmada.
+    // Los registros pendientes de eliminación quedan ocultos. Los registros nuevos aparecen aunque todavía no existan en Firestore.
+    //  Solo se consideran las operaciones del administrador actual.
+    @Query("SELECT a.id, a.userId, a.date, a.time, " + "a.syncStatus, a.localRevision " +
+                    "FROM attendances a " + "WHERE a.userId = :userId " + "AND a.syncStatus = 'SYNCED' " +
+
+                    "AND NOT EXISTS (" + "SELECT 1 FROM attendance_pending_operations p " +
+                    "WHERE p.adminUid = :adminUid " + "AND p.attendanceId = a.id) " +
+
+                    "UNION ALL " +
+
+                    "SELECT p.attendanceId AS id, p.userId, " + "p.date, p.time, p.syncStatus, p.localRevision " +
+                    "FROM attendance_pending_operations p " + "WHERE p.adminUid = :adminUid " +
+                    "AND p.userId = :userId " + "AND p.syncStatus = 'PENDING_UPSERT' " +
+
+                    "ORDER BY date DESC, time DESC, id DESC")
+    LiveData<List<AttendanceEntity>> observeAdminHistory(String adminUid, String userId);
+
+
+    //Cuenta todas las asistencias visibles del día seleccionado.
+    // Incluye registros nuevos y modificaciones pendientes del administrador actual, excluyendo las eliminaciones.
+    // Permite actualizar el panel inmediatamente sin internet.
+
+    @Query("SELECT COUNT(*) FROM (" +
+
+                    "SELECT a.id FROM attendances a " + "WHERE a.date = :date " + "AND a.syncStatus = 'SYNCED' " +
+
+                    "AND NOT EXISTS (" + "SELECT 1 FROM attendance_pending_operations p " +
+                    "WHERE p.adminUid = :adminUid " + "AND p.attendanceId = a.id) " +
+
+                    "UNION ALL " +
+
+                    "SELECT p.attendanceId AS id " + "FROM attendance_pending_operations p " +
+                    "WHERE p.adminUid = :adminUid " + "AND p.date = :date " +  "AND p.syncStatus = 'PENDING_UPSERT'" +
+
+                    ") AS visible_attendances")
+    LiveData<Integer> observeAdminDailyCount(String adminUid, String date);
+
 }
