@@ -1,4 +1,4 @@
-package com.example.gym360;
+package com.example.gym360.feature.profile;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -10,10 +10,14 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.example.gym360.R;
 import com.example.gym360.data.local.entity.UserEntity;
-import com.example.gym360.data.profile.data.ProfileRepository;
+import com.example.gym360.data.repository.ProfileRepository;
 import com.example.gym360.data.sync.ProfileSyncScheduler;
 import androidx.work.WorkManager;
+
+import com.example.gym360.feature.auth.ManagePasswordFragment;
+import com.example.gym360.feature.home.HomeActivity;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.textfield.TextInputEditText;

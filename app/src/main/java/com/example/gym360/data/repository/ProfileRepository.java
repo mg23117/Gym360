@@ -1,4 +1,4 @@
-package com.example.gym360.data.profile.data;
+package com.example.gym360.data.repository;
 
 import android.content.Context;
 import android.os.Handler;

@@ -1,4 +1,4 @@
-package com.example.gym360;
+package com.example.gym360.feature.wallet;
 
 import android.os.Bundle;
 import android.view.View;
@@ -9,6 +9,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.example.gym360.R;
 import com.google.android.material.button.MaterialButton;
 
 /** Esta es solo una pantalla MVP temporal de caja. Está puesto con android:exported="false" en el manifest. */

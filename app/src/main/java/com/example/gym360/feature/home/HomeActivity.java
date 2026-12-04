@@ -1,7 +1,6 @@
-package com.example.gym360;
+package com.example.gym360.feature.home;
 
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Toast;
 
@@ -10,12 +9,17 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
 
+import com.example.gym360.feature.attendances.ClientAttendancesFragment;
+import com.example.gym360.feature.auth.LoginActivity;
+import com.example.gym360.feature.profile.ProfileFragment;
+import com.example.gym360.R;
 import com.example.gym360.feature.exercises.ExerciseCatalogFragment;
+import com.example.gym360.feature.memberships.ClientMembershipsFragment;
 import com.example.gym360.feature.store.ClientOrdersFragment;
 import com.example.gym360.feature.store.StoreCartFragment;
 import com.example.gym360.feature.store.StoreCatalogFragment;
+import com.example.gym360.feature.wallet.ClientWalletFragment;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.navigation.NavigationView;
 import com.google.firebase.auth.FirebaseAuth;

@@ -16,6 +16,7 @@ import static androidx.test.espresso.matcher.ViewMatchers.*;
 import static androidx.test.espresso.matcher.RootMatchers.isDialog;
 
 import com.example.gym360.data.local.AppDatabase;
+import com.example.gym360.feature.home.AdminDashboardActivity;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.navigation.NavigationView;
 import com.google.firebase.auth.FirebaseAuth;

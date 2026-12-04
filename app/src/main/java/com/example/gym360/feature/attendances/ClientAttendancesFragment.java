@@ -1,5 +1,5 @@
 
-package com.example.gym360;
+package com.example.gym360.feature.attendances;
 
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
@@ -20,6 +20,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.gym360.R;
 import com.example.gym360.data.sync.AttendanceAutoSync;
 import com.example.gym360.domain.model.Attendance;
 import com.example.gym360.feature.attendances.list.AttendanceAdapter;

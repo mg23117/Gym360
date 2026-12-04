@@ -33,10 +33,9 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import com.example.gym360.HomeActivity;
+import com.example.gym360.feature.home.HomeActivity;
 import com.example.gym360.R;
 import com.example.gym360.data.local.entity.StoreProductEntity;
-import com.example.gym360.data.utils.StoreImageUploader;
 import com.example.gym360.domain.model.StoreProduct;
 import com.example.gym360.data.repository.StoreRepository;
 import com.example.gym360.data.sync.StoreSyncNotifier;
@@ -48,11 +47,9 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.firestore.ListenerRegistration;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import java.util.UUID;
 
 /**
  * Es el mismo catálogo para los cliente y admins: muestra detalles, búsqueda, categorías y CRUD

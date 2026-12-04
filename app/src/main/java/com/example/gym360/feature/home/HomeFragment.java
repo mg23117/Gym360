@@ -1,4 +1,4 @@
-package com.example.gym360;
+package com.example.gym360.feature.home;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.example.gym360.R;
 import com.example.gym360.data.repository.ClientAccountRepository;
 import com.example.gym360.data.sync.ClientAccountAutoSync;
 import com.example.gym360.domain.model.MembershipDateLabels;
