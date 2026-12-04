@@ -1,4 +1,4 @@
-package com.example.gym360;
+package com.example.gym360.feature.auth;
 
 import android.util.Log;
 import android.content.Intent;
@@ -8,6 +8,10 @@ import android.util.Patterns;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.example.gym360.R;
+import com.example.gym360.feature.home.AdminDashboardActivity;
+import com.example.gym360.feature.home.HomeActivity;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.textfield.TextInputEditText;

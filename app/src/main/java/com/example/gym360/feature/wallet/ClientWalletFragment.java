@@ -1,4 +1,4 @@
-package com.example.gym360;
+package com.example.gym360.feature.wallet;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -8,6 +8,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+
+import com.example.gym360.R;
 import com.example.gym360.data.repository.ClientAccountRepository;
 import com.example.gym360.data.local.entity.MembershipPurchaseEntity;
 import com.example.gym360.data.sync.ClientAccountAutoSync;

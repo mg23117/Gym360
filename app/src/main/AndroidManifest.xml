@@ -35,11 +35,11 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".LoginActivity" android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".RegisterActivity" android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".AdminDashboardActivity" android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".HomeActivity" />
-        <activity android:name=".AdminWalletActivity" android:exported="false" />
+        <activity android:name=".feature.auth.LoginActivity" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".feature.auth.RegisterActivity" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".feature.home.AdminDashboardActivity" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".feature.home.HomeActivity" />
+        <activity android:name=".feature.wallet.AdminWalletActivity" android:exported="false" />
     </application>
 
 </manifest>

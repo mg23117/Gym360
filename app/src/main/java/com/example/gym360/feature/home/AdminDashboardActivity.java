@@ -1,4 +1,4 @@
-package com.example.gym360;
+package com.example.gym360.feature.home;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -14,12 +14,15 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentContainerView;
 import androidx.fragment.app.FragmentManager;
 
+import com.example.gym360.feature.auth.LoginActivity;
+import com.example.gym360.R;
 import com.example.gym360.core.auth.AdminAttendanceSession;
 import com.example.gym360.feature.dashboard.AdminDashboardMetricsController;
 import com.example.gym360.feature.memberships.list.MembershipListFragment;
 import com.example.gym360.feature.store.StoreCatalogFragment;
 import com.example.gym360.feature.store.StoreOrdersFragment;
 import com.example.gym360.feature.exercises.ExerciseCatalogFragment;
+import com.example.gym360.feature.wallet.AdminWalletActivity;
 import com.google.android.material.navigation.NavigationView;
 
 import android.util.Log;

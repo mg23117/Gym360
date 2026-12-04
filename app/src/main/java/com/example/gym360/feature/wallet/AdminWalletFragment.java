@@ -1,4 +1,4 @@
-package com.example.gym360;
+package com.example.gym360.feature.wallet;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -10,6 +10,8 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+
+import com.example.gym360.R;
 import com.example.gym360.data.repository.ClientAccountRepository;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;

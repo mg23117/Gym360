@@ -1,4 +1,4 @@
-package com.example.gym360;
+package com.example.gym360.feature.auth;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -9,7 +9,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.example.gym360.feature.profile.ProfileFragment;
+import com.example.gym360.R;
 import com.example.gym360.core.auth.AccountSecurityManager;
+import com.example.gym360.feature.home.HomeActivity;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;

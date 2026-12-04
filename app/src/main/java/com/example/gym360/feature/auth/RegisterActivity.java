@@ -1,4 +1,4 @@
-package com.example.gym360;
+package com.example.gym360.feature.auth;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -7,8 +7,10 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.gym360.R;
 import com.example.gym360.data.repository.UserRepositoryImpl;
 import com.example.gym360.domain.repository.UserRepository;
+import com.example.gym360.feature.home.HomeActivity;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;

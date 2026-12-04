@@ -6,6 +6,7 @@ import android.view.View;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.ext.junit.rules.ActivityScenarioRule;
 
+import com.example.gym360.feature.auth.RegisterActivity;
 import com.google.android.material.textfield.TextInputLayout;
 
 import org.hamcrest.Description;

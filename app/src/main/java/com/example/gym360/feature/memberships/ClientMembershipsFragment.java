@@ -1,4 +1,4 @@
-package com.example.gym360;
+package com.example.gym360.feature.memberships;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -12,6 +12,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
+
+import com.example.gym360.feature.home.HomeActivity;
+import com.example.gym360.R;
 import com.example.gym360.data.repository.ClientAccountRepository;
 import com.example.gym360.data.mapper.MembershipMapper;
 import com.example.gym360.data.model.MembershipDto;
